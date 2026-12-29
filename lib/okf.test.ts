@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  articleId,
   freshness,
   loadBundleFrom,
   parseConcept,
@@ -45,7 +48,7 @@ test("タイムスタンプと鮮度", () => {
 test("リンクはファイル基準または bundle root 基準で解決し、外へは出ない", () => {
   const r = (v: string) =>
     resolveTarget(v, "a/b.md", new Set(["a/c.md", "x y.md", "r/s.py"]), new Set(["a/c", "x y"]));
-  assert.deepEqual(r("./c.md#h"), { kind: "concept", id: "a/c" });
+  assert.deepEqual(r("./c.md#h"), { kind: "concept", id: "a/c", fragment: "h" });
   assert.deepEqual(r("/x%20y.md"), { kind: "concept", id: "x y" });
   assert.deepEqual(r("../r/s.py"), { kind: "file", path: "r/s.py" });
   assert.deepEqual(r("../r/"), { kind: "file", path: "r/" });
@@ -80,4 +83,26 @@ test("規程サンプルは、確認すべき状態をひととおり含む", ()
   assert.equal(get("faq/hotel-limit").trust, "machine");
   assert.equal(get("rules/travel-expenses").trust, "human");
   assert.equal(freshness(get("rules/information-security").staleAfter, now), "stale");
+});
+
+test("見出しから条を読み取る", () => {
+  assert.equal(articleId("第3条（宿泊費）"), "article-3");
+  assert.equal(articleId("第１２条の２"), "article-12-2");
+  assert.equal(articleId("附則"), undefined);
+});
+
+test("参照先の条がなくなると警告する", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "okf-"));
+  try {
+    fs.writeFileSync(path.join(dir, "a.md"), "---\ntype: 規程\n---\n# 第1条\n");
+    fs.writeFileSync(
+      path.join(dir, "b.md"),
+      "---\ntype: 規程\n---\n[ある](a.md#article-1) [ない](a.md#article-2)\n",
+    );
+    assert.deepEqual(loadBundleFrom(dir).warnings, [
+      "b.md: 参照先の条がありません（a.md#article-2）",
+    ]);
+  } finally {
+    fs.rmSync(dir, { recursive: true });
+  }
 });

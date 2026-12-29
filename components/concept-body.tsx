@@ -1,7 +1,13 @@
 import Link from "next/link";
-import Markdown from "react-markdown";
+import Markdown, { type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { Target } from "@/lib/okf";
+import { articleId, type Target } from "@/lib/okf";
+
+type HastNode = NonNullable<ExtraProps["node"]>;
+const nodeText = (n: HastNode | HastNode["children"][number]): string =>
+  n.type === "text" ? n.value : "children" in n ? n.children.map(nodeText).join("") : "";
+/** 「第3条」の見出しに #article-3 で移動できるようにする */
+const headingId = (n?: HastNode) => (n ? articleId(nodeText(n)) : undefined);
 
 export function TargetLink({
   target,
@@ -14,7 +20,11 @@ export function TargetLink({
 }) {
   if (target.kind === "concept") {
     return (
-      <Link className="link" href={hrefFor(target.id)}>
+      <Link className="link" href={
+          hrefFor(target.id) +
+          (target.fragment ? `#${encodeURIComponent(target.fragment)}` : "")
+        }
+      >
         {children}
       </Link>
     );
@@ -54,13 +64,13 @@ export function ConceptBody({
         remarkRehypeOptions={{ footnoteLabel: "出典の注記", footnoteBackLabel: "本文に戻る" }}
         components={{
           // ページの h1 は概念名なので、本文の見出しを 1 段下げる
-          h1: ({ children }) => <h2>{children}</h2>,
-          h2: ({ children, id, className }) => (
-            <h3 id={id} className={className}>
+          h1: ({ children, node }) => <h2 id={headingId(node)}>{children}</h2>,
+          h2: ({ children, id, className, node }) => (
+            <h3 id={id ?? headingId(node)} className={className}>
               {children}
             </h3>
           ),
-          h3: ({ children }) => <h4>{children}</h4>,
+          h3: ({ children, node }) => <h4 id={headingId(node)}>{children}</h4>,
           table: ({ children }) => (
             <div className="table-scroll">
               <table>{children}</table>

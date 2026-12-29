@@ -25,6 +25,8 @@ test("「所属長」を直接参照する概念を、条文とともに挙げ�
     {
       heading: "第3条（宿泊費）",
       text: "やむを得ず上限を超える場合は、事前に所属長の承認を受ける。",
+      article: "article-3",
+      targets: [undefined],
     },
   ]);
 });
@@ -61,7 +63,7 @@ test("参照の種類で間接参照を絞り込む", () => {
     indirect: 0,
     before: 10,
   });
-  assert.deepEqual(ids(impact.of("rules/authority").indirect), [
+  assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
     "faq/hotel-limit",
     "procedures/business-trip",
     "rules/travel-expenses",
@@ -69,10 +71,10 @@ test("参照の種類で間接参照を絞り込む", () => {
 });
 
 test("種類で絞り込んでも、直接の参照は減らさない", () => {
-  const plain = createImpact({
-    ...bundle,
-    concepts: bundle.concepts.map((c) => ({ ...c, frontmatter: {} })),
-  });
+  const plain = createImpact(
+    { ...bundle, concepts: bundle.concepts.map((c) => ({ ...c, frontmatter: {} })) },
+    { articles: false },
+  );
   for (const c of bundle.concepts) {
     assert.equal(impact.count(c.id).direct, plain.count(c.id).direct);
     // 種類がなければ、絞り込みは起こらない
@@ -85,4 +87,18 @@ test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
   const draft = r.direct.find((a) => a.concept.id === "rules/generative-ai-draft")!;
   assert.ok(draft.passages.some((p) => p.text === "出典として記載"));
   for (const c of bundle.concepts) impact.of(c.id);
+});
+
+test("条を選ぶと、その条か文書全体への参照だけを挙げる", () => {
+  const at = (n: number) => impact.of("rules/travel-expenses", `article-${n}`);
+  assert.deepEqual(ids(at(3).direct), ["faq/hotel-limit", "procedures/business-trip"]);
+  assert.deepEqual(ids(at(4).direct), []);
+  assert.deepEqual(ids(at(4).otherArticles), ["faq/hotel-limit", "procedures/business-trip"]);
+});
+
+test("間接参照は、条のつながりだけをたどる", () => {
+  // 経費精算規程の第4条が根拠。出張手順が参照するのは第2条なので、伝わらない
+  assert.deepEqual(ids(impact.of("rules/authority", "article-2").indirect), [
+    "rules/travel-expenses",
+  ]);
 });

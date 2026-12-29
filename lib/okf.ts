@@ -1,6 +1,7 @@
 // OKF v0.3 の読み込み処理。§ は SPEC.md の節番号。
 import fs from "node:fs";
 import path from "node:path";
+import type { Nodes } from "mdast";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
@@ -55,7 +56,7 @@ export type Bundle = {
 
 export type Target =
   | { kind: "external"; url: string }
-  | { kind: "concept"; id: string }
+  | { kind: "concept"; id: string; fragment?: string }
   | { kind: "file"; path: string }
   | { kind: "missing"; path: string }
   | { kind: "outside" };
@@ -193,6 +194,22 @@ export function freshness(
   return now >= at ? "stale" : "fresh";
 }
 
+/** 見出しなどの文字だけを取り出す */
+export function plainText(node: Nodes): string {
+  if (node.type === "text" || node.type === "inlineCode") return node.value;
+  if (node.type === "tableRow") return node.children.map(plainText).join(" | ");
+  return "children" in node ? node.children.map(plainText).join("") : "";
+}
+
+/**
+ * 「第3条（宿泊費）」→ article-3、「第3条の2」→ article-3-2。
+ * OKF は `#` の指す先を定めていないため、このビューア独自の取り決め。
+ */
+export function articleId(heading: string): string | undefined {
+  const m = heading.normalize("NFKC").match(/^\s*第(\d+)条(?:の(\d+))?/);
+  return m ? `article-${m[1]}${m[2] ? `-${m[2]}` : ""}` : undefined;
+}
+
 /** §6: リンクとパスフィールドの共通の解決規則。ファイルは読まない */
 export function resolveTarget(
   value: string,
@@ -204,8 +221,10 @@ export function resolveTarget(
     return { kind: "external", url: value };
   }
   let ref = value.split(/[?#]/, 1)[0];
+  let fragment = value.split("#")[1];
   try {
     ref = decodeURIComponent(ref);
+    fragment = fragment && decodeURIComponent(fragment);
   } catch {
     return { kind: "missing", path: ref };
   }
@@ -213,20 +232,25 @@ export function resolveTarget(
   const p = path.posix.join(base, ref);
   if (p === ".." || p.startsWith("../")) return { kind: "outside" };
   if (p.endsWith(".md") && conceptIds.has(p.slice(0, -3))) {
-    return { kind: "concept", id: p.slice(0, -3) };
+    return { kind: "concept", id: p.slice(0, -3), ...(fragment && { fragment }) };
   }
   const dir = p === "." ? "" : p.replace(/\/?$/, "/");
   const exists = files.has(p) || [...files].some((f) => f.startsWith(dir));
   return exists ? { kind: "file", path: p } : { kind: "missing", path: p };
 }
 
-function bodyLinks(body: string): string[] {
+function scanBody(body: string) {
   const urls: string[] = [];
+  const articles = new Set<string>();
   const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
   visit(tree, (node) => {
     if (node.type === "link" || node.type === "definition") urls.push(node.url);
+    if (node.type === "heading") {
+      const id = articleId(plainText(node));
+      if (id) articles.add(id);
+    }
   });
-  return urls.filter((u) => !u.startsWith("#"));
+  return { links: urls.filter((u) => !u.startsWith("#")), articles };
 }
 
 /** §6.2: パスまたは URI を持つフィールド */
@@ -284,10 +308,18 @@ export function loadBundleFrom(root: string): Bundle {
   const fileSet = new Set(files);
   const ids = new Set(concepts.map((c) => c.id));
   const edges = new Map<string, Edge>();
+  const scanned = new Map(concepts.map((c) => [c.id, scanBody(c.body)]));
   for (const c of concepts) {
-    const links = bodyLinks(c.body);
-    for (const value of [...links, ...pathFields(c).map((f) => f.value)]) {
+    const { links } = scanned.get(c.id)!;
+    for (const value of new Set([...links, ...pathFields(c).map((f) => f.value)])) {
       const t = resolveTarget(value, c.file, fileSet, ids);
+      if (
+        t.kind === "concept" &&
+        t.fragment?.startsWith("article-") &&
+        !scanned.get(t.id)!.articles.has(t.fragment)
+      ) {
+        warnings.push(`${c.file}: 参照先の条がありません（${value}）`);
+      }
       if (t.kind === "concept" && t.id !== c.id) {
         edges.set(`${c.id}\n${t.id}`, { from: c.id, to: t.id });
       }

@@ -15,7 +15,7 @@ x-sample-relations:
 
 # 手順
 
-1. 税込の総額を確かめ、[職務権限規程](../rules/authority.md)で決裁者を調べる。
+1. 税込の総額を確かめ、[職務権限規程](../rules/authority.md#article-2)で決裁者を調べる。
 2. 目的、金額、相手先、期間、比較した案を書いて起案する。
 3. [所属長](../terms/department-head.md)の確認を受け、決裁者に回す。
 4. 決裁を受けてから、発注または契約する。

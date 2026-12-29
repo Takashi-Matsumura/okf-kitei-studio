@@ -9,7 +9,7 @@ import {
   listBundles,
   loadBundle,
 } from "@/lib/bundles";
-import { createImpact, type Passage } from "@/lib/impact";
+import { articlesOf, createImpact, type Passage } from "@/lib/impact";
 import { type Bundle, type Concept, ownerOf } from "@/lib/okf";
 
 type Props = PageProps<"/[bundle]/-/impact/[[...id]]">;
@@ -24,15 +24,15 @@ export function generateStaticParams() {
   return all.length ? all : [{ bundle: "__placeholder__", id: [] }];
 }
 
-export default function Page({ params }: Props) {
+export default function Page({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<p className="text-muted">参照関係を調べています…</p>}>
-      <ImpactView params={params} />
+      <ImpactView params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ImpactView({ params }: Pick<Props, "params">) {
+async function ImpactView({ params, searchParams }: Props) {
   const { bundle: rawName, id: segments = [] } = await params;
   const name = decodeURIComponent(rawName);
   const bundle = loadBundle(name);
@@ -42,7 +42,14 @@ async function ImpactView({ params }: Pick<Props, "params">) {
   const id = segments.map(decodeURIComponent).join("/");
   const target = bundle.concepts.find((c) => c.id === id);
   if (!target) notFound();
-  const { direct, indirect, excluded, unlinked } = createImpact(bundle).of(id);
+  const impact = createImpact(bundle);
+  const articles = articlesOf(target);
+  const { article: wanted } = await searchParams;
+  const article = articles.find((a) => a.id === wanted);
+  const { direct, otherArticles, indirect, excluded, unlinked } = impact.of(
+    id,
+    article?.id,
+  );
 
   return (
     <>
@@ -56,7 +63,7 @@ async function ImpactView({ params }: Pick<Props, "params">) {
         </Link>
       </nav>
       <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">
-        「{target.title}」を変更すると
+        「{target.title}」{article && `の${article.heading}`}を変更すると
       </h1>
       <p className="mt-2 text-muted">
         <Link className="link" href={conceptHref(name, id)}>
@@ -64,6 +71,26 @@ async function ImpactView({ params }: Pick<Props, "params">) {
         </Link>
         を参照している箇所です。直す必要があるかは、条文を読んで判断してください。
       </p>
+
+      {articles.length > 0 && (
+        <nav aria-label="変更する条" className="mt-5 flex flex-wrap gap-2">
+          {[undefined, ...articles].map((a) => {
+            const current = a?.id === article?.id;
+            return (
+              <Link
+                key={a?.id ?? "all"}
+                href={`${impactHref(name, id)}${a ? `?article=${a.id}` : ""}`}
+                aria-current={current ? "page" : undefined}
+                className={`rounded-[var(--radius)] border px-3 py-1.5 text-sm ${
+                  current ? "border-accent bg-surface font-medium" : "border-control"
+                }`}
+              >
+                {a?.heading ?? "全体"} {impact.count(id, a?.id).direct}件
+              </Link>
+            );
+          })}
+        </nav>
+      )}
 
       <Section title="直接参照している" count={direct.length}>
         {direct.map((a) => (
@@ -83,7 +110,7 @@ async function ImpactView({ params }: Pick<Props, "params">) {
       <Section
         title="間接的につながっている"
         count={indirect.length}
-        note="ほかの文書を経由した参照のうち、影響が伝わる種類のものです。種類の書かれていない参照も含みます。"
+        note="ほかの文書を経由した参照のうち、影響が伝わりうるものです。種類や条の指定がない参照も含みます。"
       >
         {indirect.map((a) => (
           <Row
@@ -95,13 +122,31 @@ async function ImpactView({ params }: Pick<Props, "params">) {
           />
         ))}
       </Section>
+      {otherArticles.length > 0 && (
+        <details className="mt-8">
+          <summary className="cursor-pointer font-semibold">
+            別の条だけを参照しているもの（{otherArticles.length}件）
+          </summary>
+          <ul>
+            {otherArticles.map((a) => (
+              <Row
+                key={a.concept.id}
+                name={name}
+                concept={a.concept}
+                passages={a.passages}
+                types={a.types}
+              />
+            ))}
+          </ul>
+        </details>
+      )}
       {excluded.length > 0 && (
         <details className="mt-8">
           <summary className="cursor-pointer font-semibold">
-            参照の種類から除いたもの（{excluded.length}件）
+            影響しないとみなしたもの（{excluded.length}件）
           </summary>
           <p className="pt-3 text-sm text-muted">
-            途中に「手続き」か「参考」の参照があり、影響しないとみなしたものです。
+            つながってはいますが、途中の参照が別の条を指しているか、種類が「手続き」か「参考」です。
           </p>
           <ul>
             {excluded.map((a) => (
@@ -119,6 +164,11 @@ async function ImpactView({ params }: Pick<Props, "params">) {
     </>
   );
 }
+
+const articleLabel = (id: string | undefined) => {
+  const [, no, sub] = id?.split("-") ?? [];
+  return no ? `第${no}条${sub ? `の${sub}` : ""}` : "全体";
+};
 
 function Section({
   title,
@@ -192,6 +242,11 @@ function Row({
               </p>
             )}
             <p>{p.text}</p>
+            {!p.unlinked && p.targets.some(Boolean) && (
+              <p className="text-sm text-muted">
+                参照先: {p.targets.map(articleLabel).join("、")}
+              </p>
+            )}
           </div>
         ))}
       </div>
@@ -218,7 +273,7 @@ function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
       </p>
       <p className="mt-1 text-sm text-muted">
         参照{impact.coverage.total}本のうち{impact.coverage.typed}
-        本に種類（根拠、用語など）があります。間接の件数は、種類で絞り込む前と後です。
+        本に種類（根拠、用語など）があります。間接の件数は、種類と条で絞り込む前と後です。
       </p>
       <ul className="mt-6 border-t border-rule">
         {rows.map(({ c, direct, indirect, before }) => (

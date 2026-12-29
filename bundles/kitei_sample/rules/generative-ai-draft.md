@@ -7,7 +7,7 @@ status: draft
 generated: { by: ai-assistant/1.0, at: "2026-12-01T05:00:00Z" }
 sources:
   - id: security
-    resource: information-security.md
+    resource: information-security.md#article-2
     title: 情報セキュリティ規程
 x-sample-owner: 情報システム部
 x-sample-relations:
@@ -16,7 +16,7 @@ x-sample-relations:
 
 # この文書の位置づけ
 
-検討中の案であり、[規程管理規程](rule-management.md)による決議を経ていない。決まるまでは[情報セキュリティ規程](information-security.md)に従う。
+検討中の案であり、[規程管理規程](rule-management.md#article-2)による決議を経ていない。決まるまでは[情報セキュリティ規程](information-security.md)に従う。
 
 # 第1条（利用できるサービス）
 
