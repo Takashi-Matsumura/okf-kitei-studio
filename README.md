@@ -1,16 +1,39 @@
 # OKFビューア
 
-[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) v0.3 のバンドルを、一覧・詳細・リンクグラフで閲覧する Next.js アプリです。
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)（OKF）v0.3 で書いた文書を閲覧する Next.js アプリです。
+**OKF を社内規程の管理に使えるか**を確かめるために作った試作で、実運用向けではありません。OKF の公式プロジェクトとは関係ありません。
 
-社内規程の管理に使えるかを検証した結果は [docs/findings.md](docs/findings.md) にまとめています。
-独自項目や条の目印の使い方は [docs/okf-rules.md](docs/okf-rules.md) に案があります。
+![出張旅費規程の第3条を変えたときに、確認すべき文書を一覧にした画面](docs/video-kitei/impact.png)
+
+## できること
+
+- 文書の一覧・詳細・リンクのグラフを表示する
+- 見直し期限が切れた文書、期限が近い文書を一覧にする
+- 規程の条を変えたとき、確認すべき文書と該当箇所を一覧にする
+- リンク切れ、なくなった条、古くなった条番号を警告する
+
+## 検証の結果
+
+- [検証のまとめ](docs/findings.md): できること、できないこと、必要な運用ルール
+- [社内ルール案](docs/okf-rules.md): 独自項目や条の目印の使い方
+
+## 使い方
+
+Node.js 22.18 以上が必要です（テストで TypeScript を直接実行するため）。
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 読み込み処理のテスト
+npm test           # 読み込み処理と影響範囲のテスト
 npm run typecheck && npm run lint
 ```
+
+## 同梱のサンプル
+
+| フォルダ | 内容 |
+|---|---|
+| `bundles/kitei_sample/` | 架空の会社の規程集（14文書）。実在の会社や規程とは関係ありません |
+| `bundles/acme_retail/` | OKF 公式リポジトリのサンプルの複製（英語） |
 
 ## バンドルの追加
 
@@ -62,4 +85,7 @@ x-sample-relations:
 - `index.md` / `log.md` の本文と、画像などのアセットの表示
 - v0.2 以前の互換処理（`timestamp`、`# Citations`、パスの旧解決規則）
 
-同梱サンプルの出典は `bundles/ATTRIBUTION.md` にあります。
+## ライセンス
+
+[MIT License](LICENSE) です。ただし `bundles/acme_retail/` は OKF 公式リポジトリの複製で、[Apache License 2.0](bundles/LICENSE.md) に従います。
+出典と変更点は [bundles/ATTRIBUTION.md](bundles/ATTRIBUTION.md) にあります。
