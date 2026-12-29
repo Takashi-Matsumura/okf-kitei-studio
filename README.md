@@ -2,6 +2,8 @@
 
 [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) v0.3 のバンドルを、一覧・詳細・リンクグラフで閲覧する Next.js アプリです。
 
+社内規程の管理に使えるかを検証した結果は [docs/findings.md](docs/findings.md) にまとめています。
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000
