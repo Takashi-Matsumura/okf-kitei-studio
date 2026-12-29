@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { test } from "node:test";
+import { loadBundleFrom, parseConcept } from "./okf.ts";
+import { reviewItems } from "./review.ts";
+
+const now = Date.UTC(2026, 11, 30, 3); // 日本時間 2026-12-30 12:00
+const item = (yaml: string, at = now) =>
+  reviewItems([parseConcept("a.md", `---\ntype: 規程\n${yaml}\n---\n`).concept!], at)[0];
+
+test("期限までの日数で分類する", () => {
+  assert.equal(item('stale_after: "2026-12-29"').group, "overdue");
+  assert.equal(item('stale_after: "2026-12-29"').daysLeft, -1);
+  assert.equal(item('stale_after: "2027-03-30"').daysLeft, 90);
+  assert.equal(item('stale_after: "2027-03-30"').group, "soon");
+  assert.equal(item('stale_after: "2027-03-31"').group, "later");
+  assert.equal(item("title: x").group, "unset");
+});
+
+test("読めない期限は、見落とさないよう期限切れ側に入れる", () => {
+  const i = item("stale_after: 来年春");
+  assert.equal(i.group, "overdue");
+  assert.equal(i.malformed, "来年春");
+});
+
+test("残り日数は日本時間の日付で数える", () => {
+  // UTC では 12/30、日本時間では 12/31
+  assert.equal(item('stale_after: "2027-01-01"', Date.UTC(2026, 11, 30, 16)).daysLeft, 1);
+});
+
+test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => {
+  const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
+  const items = reviewItems(b.concepts, now);
+  assert.equal(items.length, 13);
+  assert.ok(!items.some((i) => i.id === "rules/travel-expenses-2023"));
+  assert.equal(items[0].id, "rules/information-security");
+  assert.equal(items[0].owner, "情報システム部");
+  assert.equal(items.at(-1)?.id, "rules/generative-ai-draft");
+});

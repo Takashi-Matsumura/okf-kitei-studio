@@ -1,0 +1,113 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><style>
+:root{--paper:oklch(98.5% .004 250);--surface:oklch(95.5% .008 250);--ink:oklch(24% .02 258);--muted:oklch(47% .018 257);--rule:oklch(84% .01 250);--accent:oklch(50% .2 258);--tint:oklch(94% .03 256);--warn:oklch(48% .12 55);--warnbg:oklch(95.5% .035 75)}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Hiragino Sans",sans-serif;word-break:auto-phrase;font-size:36px;line-height:1.5}
+section{position:absolute;inset:0 0 150px;display:none}section.on{display:block}
+h1{position:absolute;left:120px;top:70px;font-size:60px;font-weight:600;line-height:1.3}
+#cap{position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 120px;font-size:38px;line-height:1.45;text-wrap:balance}
+.a{position:absolute}.box{position:absolute;background:var(--paper);border:3px solid var(--rule);border-radius:10px;padding:26px 32px}
+.hi{border-color:var(--accent);background:var(--tint)}.wa{border-color:var(--warn);background:var(--warnbg);color:var(--warn)}
+.m{font-family:Menlo,"Hiragino Sans",monospace}.s{font-size:30px;color:var(--muted)}.b{font-weight:600}.c{text-align:center}.ac{color:var(--accent)}.wc{color:var(--warn)}
+svg{position:absolute;inset:0;width:1920px;height:930px}path{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}path.g{stroke:var(--muted)}
+img{position:absolute;border:3px solid var(--rule);border-radius:10px;object-fit:cover;object-position:top}.ring{position:absolute;border:6px solid var(--warn);border-radius:12px}
+</style><body>
+<section id="problem"><h1 data-s="1">宿泊費は、いくらまで？</h1>
+ <div class="box hi" data-s="1" style="left:120px;top:210px;width:1000px"><span class="s">質問</span><br>「東京に出張します。宿泊費はいくらまで？」</div>
+ <div class="box" data-s="2" style="left:120px;top:430px;width:810px;height:280px"><span class="s">規程集で見つけた規程 A</span><br>宿泊費の上限（一般社員）<br><span class="b" style="font-size:64px">9,000円</span></div>
+ <div class="box" data-s="2" style="left:990px;top:430px;width:810px;height:280px"><span class="s">規程集で見つけた規程 B</span><br>宿泊費の上限（一般社員・東京23区）<br><span class="b" style="font-size:64px">13,000円</span></div>
+ <div class="a b wc" data-s="3" style="left:120px;top:770px;width:1680px;font-size:44px">今の決まりはどっち？　確認したのは誰？</div></section>
+
+<section id="what"><h1 data-s="1">OKF = 知識の「書き方の約束事」</h1>
+ <div class="a" data-s="1" style="left:120px;top:185px;color:var(--muted)">Open Knowledge Format（Googleが2026年6月に公開）</div>
+ <div class="box" data-s="2" style="left:120px;top:330px;width:480px"><span class="wc b">✕</span> アプリではない</div>
+ <div class="box" data-s="2" style="left:120px;top:460px;width:480px"><span class="wc b">✕</span> AIではない</div>
+ <div class="box hi c b" data-s="2" style="left:760px;top:350px;width:420px;height:200px;font-size:44px;display:grid;place-items:center">約束に沿って<br>書いた規程</div>
+ <svg><path data-s="3" d="M1190 420 L1400 330"/><path data-s="3" d="M1190 450 L1400 450"/><path data-s="3" d="M1190 480 L1400 575"/></svg>
+ <div class="box c" data-s="3" style="left:1420px;top:270px;width:380px">人</div>
+ <div class="box c" data-s="3" style="left:1420px;top:398px;width:380px">いろいろなAI</div>
+ <div class="box c" data-s="3" style="left:1420px;top:526px;width:380px">検索・閲覧ツール</div></section>
+
+<section id="folder"><h1 data-s="1">規程集の実体は、ただのフォルダ</h1>
+ <div class="box m" data-s="1" style="left:120px;top:200px;width:860px;height:680px;font-size:34px"><span class="b">kitei_sample/</span></div>
+ <div class="a m" data-s="3" style="left:200px;top:290px;font-size:34px"><span class="ac b">index.md</span></div>
+ <div class="a m" data-s="2" style="left:200px;top:350px;width:740px;font-size:34px;line-height:1.7">rules/<br>　travel-expenses.md<br>　travel-expenses-2023.md<br>　…<br>procedures/<br>　business-trip.md …<br>terms/<br>faq/</div>
+ <div class="a" data-s="1" style="left:1060px;top:200px;width:740px"><span class="b">架空の会社の規程集</span><br><span class="s">全部で14文書</span></div>
+ <div class="a" data-s="3" style="left:1060px;top:335px;width:740px"><span class="b ac">目次</span><br><span class="s">どこに何があるかを一覧できる</span></div>
+ <div class="a" data-s="2" style="left:1060px;top:470px;width:740px"><span class="b">1ファイル = 1つの内容</span><br><span class="s">rules = 規程<br>procedures = 手順<br>terms = 用語<br>faq = よくある質問</span></div></section>
+
+<section id="file"><h1 data-s="1">出張旅費規程のファイル</h1>
+ <div class="box" data-s="1" style="left:120px;top:190px;width:1010px;height:700px"></div>
+ <div class="a" data-s="2" style="left:138px;top:208px;width:974px;height:440px;background:var(--tint);border-radius:6px"></div>
+ <div class="a m" data-s="1" style="left:165px;top:216px;font-size:30px;line-height:1.72;white-space:pre">---
+type: 規程
+title: 出張旅費規程
+status: stable
+verified: { by: "human:suzuki", … }
+stale_after: "2027-04-01"
+x-sample-owner: 経理部
+---</div>
+ <div class="a" data-s="1" style="left:165px;top:672px;width:920px;font-size:32px;line-height:1.6"><span class="b">第3条（宿泊費）</span><br>宿泊費は、次の金額（1泊・税込）を上限として…<br>事前に<span class="ac" style="text-decoration:underline">所属長</span>の承認を受ける。</div>
+ <div class="a" data-s="2" style="left:1190px;top:205px;width:620px"><span class="b ac">上 = 名札</span><br><span class="s">status = 有効・案・廃止の別<br>verified = 誰がいつ確認したか<br>stale_after = 見直しの期限</span></div>
+ <div class="a" data-s="3" style="left:1190px;top:445px;width:620px"><span class="b">必須は type だけ</span><br><span class="s">x- で始まる項目は、会社独自</span></div>
+ <div class="a" data-s="4" style="left:1190px;top:680px;width:620px"><span class="b ac">下 = 本文</span><br><span class="s">これまでどおりの条文</span></div></section>
+
+<section id="trust"><h1 data-s="1">名札で「信じてよいか」がわかる</h1>
+ <svg><path data-s="2" d="M605 330 L740 330"/></svg>
+ <div class="box wa" data-s="2" style="left:120px;top:200px;width:475px;height:470px"><span class="s">出張旅費規程（2023年版）</span><br><span class="b" style="font-size:56px">9,000円</span><br><br><span class="b">⚠ 廃止</span><br><span style="font-size:30px;color:var(--ink)">後継の規程へたどれる</span></div>
+ <div class="box hi" data-s="3" style="left:750px;top:200px;width:475px;height:470px"><span class="s">出張旅費規程</span><br><span class="b" style="font-size:56px">13,000円</span><br><br><span class="b ac">✓ 有効・人が確認済み</span><br><span class="s">見直し期限 2027年4月1日</span></div>
+ <div class="box" data-s="4" style="left:1325px;top:200px;width:475px;height:470px"><span class="s">よくある質問</span><br><span class="b" style="font-size:56px">13,000円</span><br><br><span class="b">AIが作成</span><br><span class="s">確認はプログラムだけ。<br>元の規程も確かめる</span></div>
+ <div class="a" data-s="5" style="left:120px;top:755px;width:1680px;padding-top:24px;border-top:3px solid var(--rule)"><span class="b">名札は自己申告。</span>承認の証明や、内容の正しさの保証にはならない。</div></section>
+
+<section id="links"><h1 data-s="1">リンクで文書がつながる</h1>
+ <svg><path data-s="2" d="M610 340 L745 340"/><path data-s="2" d="M970 640 L970 435"/><path class="g" data-s="1" d="M1190 340 L1325 340"/><path class="g" data-s="1" d="M1190 730 L1325 730"/></svg>
+ <div class="box c" data-s="1" style="left:120px;top:260px;width:480px;height:160px"><span class="s">よくある質問</span><br><span class="b">宿泊費はいくらまで？</span></div>
+ <div class="box hi c" data-s="1" style="left:755px;top:260px;width:430px;height:160px"><span class="s">規程</span><br><span class="b">出張旅費規程</span></div>
+ <div class="box c" data-s="1" style="left:1335px;top:260px;width:465px;height:160px"><span class="s">用語</span><br><span class="b">所属長</span></div>
+ <div class="box c" data-s="1" style="left:755px;top:650px;width:430px;height:160px"><span class="s">手順</span><br><span class="b" style="font-size:32px">出張の申請から精算まで</span></div>
+ <div class="box c" data-s="1" style="left:1335px;top:650px;width:465px;height:160px"><span class="s">規程</span><br><span class="b">経費精算規程</span></div>
+ <div class="a" data-s="3" style="left:120px;top:640px;width:560px"><span class="b ac">逆にたどると…</span><br>出張旅費規程を変えたら、<br>確認すべき文書がわかる</div></section>
+
+<section id="review"><h1 data-s="1">見直し期限の一覧</h1>
+ <img data-s="1" src="review.png" style="left:120px;top:180px;width:1050px;height:723px">
+ <div class="ring" data-s="2" style="left:140px;top:500px;width:1010px;height:132px"></div>
+ <div class="a s" data-s="1" style="left:1230px;top:190px;width:570px">試作したビューアの実際の画面<br>（2026年12月30日時点）</div>
+ <div class="a" data-s="2" style="left:1230px;top:500px;width:570px"><span class="b wc">期限を90日超過</span><br>担当は情報システム部。<br>見直し漏れに気づける</div></section>
+
+<section id="impact"><h1 data-s="1">変更の影響範囲</h1>
+ <img data-s="1" src="impact.png" style="left:120px;top:180px;width:1050px;height:723px">
+ <div class="ring" data-s="1" style="left:622px;top:409px;width:204px;height:57px"></div>
+ <div class="ring" data-s="2" style="left:140px;top:588px;width:1010px;height:306px"></div>
+ <div class="a" data-s="1" style="left:1230px;top:190px;width:570px"><span class="b">第3条を変えると…</span><br><span class="s">条ごとに参照元を調べられる</span></div>
+ <div class="a" data-s="2" style="left:1230px;top:400px;width:570px"><span class="b ac">確認する文書は2つ</span><br><span class="s">該当する箇所も一緒に表示</span></div>
+ <div class="a" data-s="3" style="left:1230px;top:610px;width:570px"><span class="b wc">「0件」でも<br>「影響なし」とは限らない</span><br><span class="s">リンクも名前もない関係は<br>見つけられない</span></div></section>
+
+<section id="anchor"><h1 data-s="1">条に、変わらない目印を付ける</h1>
+ <div class="box" data-s="1" style="left:120px;top:210px;width:520px;height:330px"><span class="s">改定前</span><br>第2条（交通費）<br><span class="b ac">第3条（宿泊費）</span><br>第4条（日当）</div>
+ <svg><path class="g" data-s="2" d="M660 375 L780 375"/></svg>
+ <div class="box" data-s="2" style="left:800px;top:210px;width:1000px;height:330px"><span class="s">新しい条を追加した後</span><br>第2条（交通費）<br><span class="b wc">第3条（適用範囲）← 新しい条</span><br><span class="b ac">第4条（宿泊費）</span><br>第5条（日当）</div>
+ <div class="box wa" data-s="2" style="left:120px;top:590px;width:810px;height:180px"><span class="b">✕ 条番号で参照</span><br><span style="color:var(--ink)">「第3条」→ 適用範囲を指してしまう</span></div>
+ <div class="box hi" data-s="3" style="left:990px;top:590px;width:810px;height:180px"><span class="b ac">✓ 目印で参照</span><br><span class="m">#lodging</span> → 宿泊費を指したまま</div>
+ <div class="a s" data-s="4" style="left:120px;top:815px;width:1680px">目印の付け方は、OKFの標準ではなく、今回の試作で決めた独自の取り決め</div></section>
+
+<section id="summary"><h1 data-s="1">まとめ</h1>
+ <div class="box hi" data-s="1" style="left:120px;top:210px;width:810px;height:400px"><span class="b ac">見えやすくなること</span><br><br>・どれが今の決まりか<br>・いつ見直すか<br>・変えると、どこに影響するか</div>
+ <div class="box" data-s="2" style="left:990px;top:210px;width:810px;height:400px"><span class="b">使う側が受け持つこと</span><br><br>・内容の正しさと、正式な承認<br>・リンクと目印を付ける運用<br>・直すかどうかの判断</div>
+ <div class="a b" data-s="3" style="left:120px;top:690px;width:1680px;font-size:46px">次の一歩: 実際の規程を数本選び、過去の改定で試す</div>
+ <div class="a s" data-s="3" style="left:120px;top:850px;width:1680px;text-align:right">規程集は架空のサンプルです　／　音声: VOICEVOX:四国めたん</div></section>
+<div id="cap"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+document.querySelectorAll('path').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p._L=L;
+ const e=p.getPointAtLength(L),q=p.getPointAtLength(L-1),t=Math.atan2(e.y-q.y,e.x-q.x)*180/Math.PI;
+ const h=document.createElementNS(NS,'path');h.setAttribute('d','M-18 -12 L0 0 L-18 12');h.setAttribute('transform',`translate(${e.x} ${e.y}) rotate(${t})`);h.dataset.s=p.dataset.s;h._head=1;h.setAttribute('class',p.getAttribute('class')||'');p.after(h)});
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>1-Math.pow(1-clamp(x),3);
+window.show=(id,step,p,cap)=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('#'+id+' [data-s]').forEach(e=>{const s=+e.dataset.s,k=s<step?1:s>step?0:ease(p);
+  if(e._head)e.style.opacity=s<step?1:s>step?0:clamp((p-.7)/.3);
+  else if(e._L){e.style.opacity=k>0?1:0;e.style.strokeDashoffset=e._L*(1-k)}
+  else{e.style.opacity=k;e.style.transform=`translateY(${(1-k)*20}px)`}});
+ document.getElementById('cap').textContent=cap};
+// 重なり・はみ出しの検査
+window.check=id=>{const S=document.getElementById(id),out=[];const els=[...S.querySelectorAll('.box,.a')];
+ els.forEach(e=>{const r=e.getBoundingClientRect();if(r.right>1920||r.bottom>930)out.push(id+' はみ出し: '+e.textContent.slice(0,20));
+  if(e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2)out.push(id+' あふれ: '+e.textContent.slice(0,20))});return out};
+</script></body></html>
