@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { test } from "node:test";
+import {
+  freshness,
+  loadBundleFrom,
+  parseConcept,
+  parseTimestamp,
+  resolveTarget,
+} from "./okf.ts";
+
+const concept = (yaml: string) =>
+  parseConcept("a/b.md", `---\n${yaml}\n---\n本文`).concept;
+
+test("type だけで概念になり、無ければ警告付きで読み飛ばす", () => {
+  assert.equal(concept("type: Metric")?.title, "b");
+  assert.equal(concept("type: Metric")?.body, "本文");
+  assert.match(parseConcept("README.md", "# x").warning ?? "", /type/);
+  assert.match(parseConcept("x.md", "---\ntype: [\n---\n").warning ?? "", /YAML/);
+});
+
+test("単一値はリストとして扱い、カンマで分割しない", () => {
+  assert.deepEqual(concept("type: M\ntags: a, b")?.tags, ["a, b"]);
+});
+
+test("更新後に再確認していない verified は信頼度に数えない", () => {
+  const at = (g: string, by = "human:x") =>
+    concept(
+      `type: M\ngenerated: { by: a/1, at: "${g}" }\nverified: { by: "${by}", at: "2026-06-10T00:00:00Z" }`,
+    )?.trust;
+  assert.equal(at("2026-06-01T00:00:00Z"), "human");
+  assert.equal(at("2026-06-11T00:00:00Z"), "unverified");
+  assert.equal(at("2026-06-01T00:00:00Z", "team:x"), "machine");
+});
+
+test("タイムスタンプと鮮度", () => {
+  assert.equal(parseTimestamp("2026-06-30"), Date.UTC(2026, 5, 30));
+  assert.equal(parseTimestamp("2026-06-30T00:00:00"), undefined);
+  assert.equal(parseTimestamp("2026-02-30"), undefined);
+  assert.equal(freshness("2026-06-30", Date.UTC(2026, 5, 30)), "stale");
+  assert.equal(freshness("2026-06-30", Date.UTC(2026, 5, 29)), "fresh");
+  assert.equal(freshness("来月", 0), "malformed");
+});
+
+test("リンクはファイル基準または bundle root 基準で解決し、外へは出ない", () => {
+  const r = (v: string) =>
+    resolveTarget(v, "a/b.md", new Set(["a/c.md", "x y.md", "r/s.py"]), new Set(["a/c", "x y"]));
+  assert.deepEqual(r("./c.md#h"), { kind: "concept", id: "a/c" });
+  assert.deepEqual(r("/x%20y.md"), { kind: "concept", id: "x y" });
+  assert.deepEqual(r("../r/s.py"), { kind: "file", path: "r/s.py" });
+  assert.deepEqual(r("../r/"), { kind: "file", path: "r/" });
+  assert.equal(r("nope.md").kind, "missing");
+  assert.equal(r("../../etc/passwd").kind, "outside");
+  assert.equal(r("/../etc/passwd").kind, "outside");
+  assert.equal(r("/%2e%2e/etc/passwd").kind, "outside");
+  assert.equal(r("https://example.com/").kind, "external");
+});
+
+test("公式サンプルを読める", () => {
+  const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/acme_retail"));
+  assert.equal(b.okfVersion, "0.3");
+  assert.equal(b.concepts.length, 9);
+  assert.ok(
+    b.edges.some(
+      (e) => e.from === "metrics/gross-margin-legacy" && e.to === "metrics/gross-margin",
+    ),
+  );
+  assert.deepEqual(b.warnings, []);
+});

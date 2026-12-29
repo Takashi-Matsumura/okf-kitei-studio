@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OKFビューア
 
-## Getting Started
-
-First, run the development server:
+[Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format) v0.3 のバンドルを、一覧・詳細・リンクグラフで閲覧する Next.js アプリです。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # 読み込み処理のテスト
+npm run typecheck && npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## バンドルの追加
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`bundles/<名前>/` に Markdown を置きます。概念に必須なのは frontmatter の `type` だけです。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```markdown
+---
+type: 業務手順
+title: 請求書の発行
+stale_after: "2027-04-01"
+---
 
-## Learn More
+[請求ルール](../rules/billing.md)に従って発行する。
+```
 
-To learn more about Next.js, take a look at the following resources:
+「注意が必要」と表示されるのは、廃止・下書き・未知の状態、未確認、再確認の期限切れ、期限の書式不正のいずれかです。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 対応していないもの
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 編集と、Attested Computation の実行・検証
+- `index.md` / `log.md` の本文と、画像などのアセットの表示
+- v0.2 以前の互換処理（`timestamp`、`# Citations`、パスの旧解決規則）
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+同梱サンプルの出典は `bundles/ATTRIBUTION.md` にあります。
