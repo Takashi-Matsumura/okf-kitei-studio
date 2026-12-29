@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { TypeIcon } from "@/components/type-icon";
 import { TRUST_LABEL } from "@/lib/labels";
 import type { Edge, Trust } from "@/lib/okf";
 
@@ -17,17 +18,6 @@ type Item = {
   x: number;
   y: number;
 };
-
-/** 種類ごとの点の形。原点が中心。形が足りなければ、残りの種類は最後の形を共用する */
-const SHAPES = [
-  "M-7 0A7 7 0 1 1 7 0A7 7 0 1 1 -7 0Z", // 丸
-  "M-6.5 -6.5H6.5V6.5H-6.5Z", // 四角
-  "M0 -8L8 6H-8Z", // 三角
-  "M0 -9L9 0L0 9L-9 0Z", // ひし形
-  "M0 8L-8 -6H8Z", // 逆三角
-  "M-8 0L-4 -7H4L8 0L4 7H-4Z", // 六角
-  "M-3 -8H3V-3H8V3H3V8H-3V3H-8V-3H-3Z", // 十字
-];
 
 /** 全角を 2 として数え、グラフの枠に収まる長さに省略する */
 function shorten(s: string, max = 26) {
@@ -68,8 +58,6 @@ export function Explorer({
       ),
   );
   const allTypes = [...new Set(items.map((i) => i.type))].sort();
-  const shapeOf = (t: string) =>
-    SHAPES[Math.min(allTypes.indexOf(t), SHAPES.length - 1)];
   const toggleType = (t: string) =>
     setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   const shown = new Map(visible.map((i) => [i.id, i]));
@@ -89,7 +77,7 @@ export function Explorer({
       const other = e.from === i.id ? e.to : e.to === i.id ? e.from : null;
       return other ? sum + Math.sign(shown.get(other)!.y - i.y) : sum;
     }, 0);
-    return lean > 0 ? i.y - 16 : i.y + 24;
+    return lean > 0 ? i.y - 19 : i.y + 28;
   };
 
   const hover = (id: string) => ({
@@ -144,8 +132,8 @@ export function Explorer({
             aria-pressed={types.includes(t)}
             onClick={() => toggleType(t)}
           >
-            <svg viewBox="-10 -10 20 20" className="size-3.5" aria-hidden="true">
-              <path d={shapeOf(t)} fill="currentColor" />
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+              <TypeIcon type={t} allTypes={allTypes} />
             </svg>
             {t} {items.filter((i) => i.type === t).length}
           </button>
@@ -192,8 +180,8 @@ export function Explorer({
                     viewBox="0 0 8 8"
                     refX="8"
                     refY="4"
-                    markerWidth="8"
-                    markerHeight="8"
+                    markerWidth="6"
+                    markerHeight="6"
                     markerUnits="userSpaceOnUse"
                     orient="auto"
                   >
@@ -210,10 +198,10 @@ export function Explorer({
                   return (
                     <line
                       key={`${e.from} ${e.to}`}
-                      x1={a.x + ux * 9}
-                      y1={a.y + uy * 9}
-                      x2={b.x - ux * 12}
-                      y2={b.y - uy * 12}
+                      x1={a.x + ux * 13}
+                      y1={a.y + uy * 13}
+                      x2={b.x - ux * 14}
+                      y2={b.y - uy * 14}
                       stroke={on ? "var(--color-accent)" : "var(--color-control)"}
                       strokeWidth={on ? 2 : 1}
                       opacity={focus && !on ? 0.2 : 1}
@@ -230,18 +218,26 @@ export function Explorer({
                     style={{ opacity: focus && !near.has(i.id) ? 0.3 : 1 }}
                   >
                     <circle cx={i.x} cy={i.y} r={20} fill="transparent" />
-                    <path
-                      d={shapeOf(i.type)}
-                      transform={`translate(${i.x} ${i.y})`}
-                      strokeLinejoin="round"
+                    <circle
+                      cx={i.x}
+                      cy={i.y}
+                      r={12}
                       fill={
                         i.attention.length ? "var(--color-paper)" : "var(--color-accent)"
                       }
                       stroke={
                         i.attention.length ? "var(--color-attention)" : "var(--color-accent)"
                       }
-                      strokeWidth={3}
+                      strokeWidth={2}
                     />
+                    <g
+                      transform={`translate(${i.x - 7.5} ${i.y - 7.5}) scale(0.625)`}
+                      color={
+                        i.attention.length ? "var(--color-attention)" : "var(--color-paper)"
+                      }
+                    >
+                      <TypeIcon type={i.type} allTypes={allTypes} />
+                    </g>
                     <text
                       x={i.x}
                       y={labelY(i)}
@@ -266,7 +262,7 @@ export function Explorer({
                 </>
               ) : (
                 <>
-                  点の形は種類（上のボタンの印と同じ）、矢印は参照の向き。
+                  アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
                   <span className="text-accent">塗りつぶし</span>は問題なし、
                   <span className="text-attention">白抜き</span>
                   は注意が必要。項目に重ねると関係だけを強調します。
