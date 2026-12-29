@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Explorer } from "@/components/explorer";
-import { conceptHref, listBundles, loadBundle } from "@/lib/bundles";
+import { conceptHref, impactHref, listBundles, loadBundle, reviewHref } from "@/lib/bundles";
 import { attentionReasons } from "@/lib/labels";
 import { layoutGraph } from "@/lib/layout";
 import { requestTime } from "@/lib/now";
 import { freshness } from "@/lib/okf";
+import { reviewItems } from "@/lib/review";
 
 const WIDTH = 640;
 const HEIGHT = 520;
@@ -38,6 +40,9 @@ async function BundleView({ params }: Pick<PageProps<"/[bundle]">, "params">) {
 
   const now = await requestTime();
 
+  const overdue = reviewItems(bundle.concepts, now).filter(
+    (i) => i.group === "overdue",
+  ).length;
   const positions = layoutGraph(
     bundle.concepts.map((c) => c.id),
     bundle.edges,
@@ -65,6 +70,17 @@ async function BundleView({ params }: Pick<PageProps<"/[bundle]">, "params">) {
       <p className="mt-2 text-sm text-muted">
         OKF {bundle.okfVersion ?? "バージョン未記載"}
         {bundle.license && `・ライセンス ${bundle.license}`}
+      </p>
+      <p className="mt-4">
+        <Link className="link" href={reviewHref(name)}>
+          見直し期限の一覧
+        </Link>
+        {overdue > 0 && (
+          <span className="ml-3 text-sm text-attention">⚠ 期限切れ {overdue}件</span>
+        )}
+        <Link className="link ml-6" href={impactHref(name)}>
+          変更の影響範囲
+        </Link>
       </p>
       {bundle.warnings.length > 0 && (
         <details className="mt-4 text-sm">

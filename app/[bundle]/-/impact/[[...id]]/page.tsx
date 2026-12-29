@@ -1,0 +1,215 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import {
+  bundleHref,
+  conceptHref,
+  impactHref,
+  listBundles,
+  loadBundle,
+} from "@/lib/bundles";
+import { createImpact, type Passage } from "@/lib/impact";
+import { type Bundle, type Concept, ownerOf } from "@/lib/okf";
+
+type Props = PageProps<"/[bundle]/-/impact/[[...id]]">;
+
+export const metadata: Metadata = { title: "変更の影響範囲" };
+
+export function generateStaticParams() {
+  const all = listBundles().flatMap((bundle) => [
+    { bundle, id: [] as string[] },
+    ...loadBundle(bundle)!.concepts.map((c) => ({ bundle, id: c.id.split("/") })),
+  ]);
+  return all.length ? all : [{ bundle: "__placeholder__", id: [] }];
+}
+
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<p className="text-muted">参照関係を調べています…</p>}>
+      <ImpactView params={params} />
+    </Suspense>
+  );
+}
+
+async function ImpactView({ params }: Pick<Props, "params">) {
+  const { bundle: rawName, id: segments = [] } = await params;
+  const name = decodeURIComponent(rawName);
+  const bundle = loadBundle(name);
+  if (!bundle) notFound();
+  if (segments.length === 0) return <Ranking name={name} bundle={bundle} />;
+
+  const id = segments.map(decodeURIComponent).join("/");
+  const target = bundle.concepts.find((c) => c.id === id);
+  if (!target) notFound();
+  const { direct, indirect, unlinked } = createImpact(bundle).of(id);
+
+  return (
+    <>
+      <nav aria-label="パンくず" className="flex flex-wrap gap-x-2 text-sm">
+        <Link className="link" href={bundleHref(name)}>
+          {bundle.title}
+        </Link>
+        <span aria-hidden>/</span>
+        <Link className="link" href={impactHref(name)}>
+          変更の影響範囲
+        </Link>
+      </nav>
+      <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">
+        「{target.title}」を変更すると
+      </h1>
+      <p className="mt-2 text-muted">
+        <Link className="link" href={conceptHref(name, id)}>
+          {target.title}
+        </Link>
+        を参照している箇所です。直す必要があるかは、条文を読んで判断してください。
+      </p>
+
+      <Section title="直接参照している" count={direct.length}>
+        {direct.map((a) => (
+          <Row key={a.concept.id} name={name} concept={a.concept} passages={a.passages} />
+        ))}
+      </Section>
+      <Section
+        title="名前は出てくるが、リンクがない"
+        count={unlinked.length}
+        note="題名と同じ文字列を探した結果です。リンクの張り忘れかもしれません。"
+        attention
+      >
+        {unlinked.map((u) => (
+          <Row key={u.concept.id} name={name} concept={u.concept} passages={u.passages} />
+        ))}
+      </Section>
+      <Section
+        title="間接的につながっている"
+        count={indirect.length}
+        note="ほかの文書を経由した参照です。影響しないものも多く含みます。"
+      >
+        {indirect.map((a) => (
+          <Row
+            key={a.concept.id}
+            name={name}
+            concept={a.concept}
+            via={`${a.via.title}を経由（${a.distance}段階）`}
+          />
+        ))}
+      </Section>
+    </>
+  );
+}
+
+function Section({
+  title,
+  count,
+  note,
+  attention,
+  children,
+}: {
+  title: string;
+  count: number;
+  note?: string;
+  attention?: boolean;
+  children: React.ReactNode;
+}) {
+  const alert = attention && count > 0;
+  return (
+    <section className="mt-8">
+      <h2
+        className={`border-b border-rule pb-2 font-semibold ${alert ? "text-attention" : ""}`}
+      >
+        {alert && "⚠ "}
+        {title}（{count}件）
+      </h2>
+      {count === 0 ? (
+        <p className="py-3 text-sm text-muted">該当なし</p>
+      ) : (
+        <>
+          {note && <p className="pt-3 text-sm text-muted">{note}</p>}
+          <ul>{children}</ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Row({
+  name,
+  concept,
+  passages = [],
+  via,
+}: {
+  name: string;
+  concept: Concept;
+  passages?: Passage[];
+  via?: string;
+}) {
+  return (
+    <li className="grid gap-x-6 gap-y-2 border-b border-rule py-3 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="min-w-0">
+        <Link
+          href={conceptHref(name, concept.id)}
+          className="link font-medium wrap-anywhere"
+        >
+          {concept.title}
+        </Link>
+        <p className="text-sm text-muted">
+          {[concept.type, ownerOf(concept)].filter(Boolean).join("・")}
+        </p>
+      </div>
+      <div className="min-w-0 space-y-2 wrap-anywhere">
+        {via && <p className="text-sm text-muted">{via}</p>}
+        {passages.map((p, i) => (
+          <div key={i}>
+            {(p.heading || p.unlinked) && (
+              <p className="text-sm text-muted">
+                {p.heading}
+                {p.unlinked && <span className="text-attention">（リンクなし）</span>}
+              </p>
+            )}
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+    </li>
+  );
+}
+
+function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
+  const impact = createImpact(bundle);
+  const rows = bundle.concepts
+    .filter((c) => c.status !== "deprecated")
+    .map((c) => ({ c, ...impact.count(c.id) }))
+    .sort((a, b) => b.direct - a.direct || b.indirect - a.indirect);
+  return (
+    <>
+      <nav aria-label="パンくず" className="text-sm">
+        <Link className="link" href={bundleHref(name)}>
+          {bundle.title}
+        </Link>
+      </nav>
+      <h1 className="mt-3 text-2xl font-semibold">変更の影響範囲</h1>
+      <p className="mt-2 text-muted">
+        参照の多い順です。選ぶと、変更したときに確認が必要な箇所を表示します。
+      </p>
+      <ul className="mt-6 border-t border-rule">
+        {rows.map(({ c, direct, indirect }) => (
+          <li
+            key={c.id}
+            className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3"
+          >
+            <div className="min-w-0">
+              <Link href={impactHref(name, c.id)} className="link font-medium wrap-anywhere">
+                {c.title}
+              </Link>
+              <p className="text-sm text-muted">{c.type}</p>
+            </div>
+            <p className="tabular-nums">
+              直接 {direct}件
+              <span className="ml-3 text-muted">間接 {indirect}件</span>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

@@ -230,16 +230,28 @@ function bodyLinks(body: string): string[] {
 }
 
 /** §6.2: パスまたは URI を持つフィールド */
-function pathFields(c: Concept): string[] {
+export function pathFields(c: Concept): { field: string; value: string }[] {
   const { computation, executor, attester } = c.frontmatter;
   return [
-    c.resource,
-    c.supersededBy,
-    text(computation),
-    isMapping(executor) ? text(executor.resource) : undefined,
-    isMapping(attester) ? text(attester.resource) : undefined,
-    ...c.sources.map((s) => s.resource),
-  ].filter((v) => v !== undefined);
+    { field: "resource", value: c.resource },
+    { field: "superseded_by", value: c.supersededBy },
+    { field: "computation", value: text(computation) },
+    {
+      field: "executor",
+      value: isMapping(executor) ? text(executor.resource) : undefined,
+    },
+    {
+      field: "attester",
+      value: isMapping(attester) ? text(attester.resource) : undefined,
+    },
+    ...c.sources.map((s) => ({ field: "sources", value: s.resource })),
+  ].flatMap(({ field, value }) => (value ? [{ field, value }] : []));
+}
+
+/** 主管部署は OKF の標準項目ではないため、`x-<作成者>-owner` 形式の独自キーから読む */
+export function ownerOf(c: Concept): string | undefined {
+  const key = Object.keys(c.frontmatter).find((k) => /^x-.+-owner$/.test(k));
+  return key ? text(c.frontmatter[key]) : undefined;
 }
 
 /** §3.2: `.` で始まるものは対象外。シンボリックリンクは辿らない */
@@ -274,7 +286,7 @@ export function loadBundleFrom(root: string): Bundle {
   const edges = new Map<string, Edge>();
   for (const c of concepts) {
     const links = bodyLinks(c.body);
-    for (const value of [...links, ...pathFields(c)]) {
+    for (const value of [...links, ...pathFields(c).map((f) => f.value)]) {
       const t = resolveTarget(value, c.file, fileSet, ids);
       if (t.kind === "concept" && t.id !== c.id) {
         edges.set(`${c.id}\n${t.id}`, { from: c.id, to: t.id });

@@ -20,5 +20,9 @@ export const loadBundle = cache((name: string) =>
 
 const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;
+/** `-` を挟み、バンドル内の概念の URL と衝突しないようにする */
+export const reviewHref = (name: string) => `${bundleHref(name)}/-/review`;
+export const impactHref = (name: string, id?: string) =>
+  `${bundleHref(name)}/-/impact${id ? `/${encodePath(id)}` : ""}`;
 export const conceptHref = (name: string, id: string) =>
   `${bundleHref(name)}/${encodePath(id)}`;

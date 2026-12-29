@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { stringify } from "yaml";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
-import { bundleHref, conceptHref, listBundles, loadBundle } from "@/lib/bundles";
+import { bundleHref, conceptHref, impactHref, listBundles, loadBundle } from "@/lib/bundles";
 import {
   attentionReasons,
   FRESHNESS_LABEL,
@@ -160,6 +160,11 @@ async function ConceptView({ params }: { params: Params }) {
           )}
           <Related title="参照先" items={outgoing} hrefFor={hrefFor} />
           <Related title="参照元" items={incoming} hrefFor={hrefFor} />
+          <p>
+            <Link className="link" href={impactHref(name, c.id)}>
+              変更したときの影響範囲を見る
+            </Link>
+          </p>
           {c.tags.length > 0 && <Section title="タグ">{c.tags.join("、")}</Section>}
           {c.resource && (
             <Section title="対象">
