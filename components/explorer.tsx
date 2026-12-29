@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { TypeIcon } from "@/components/type-icon";
 import { TRUST_LABEL } from "@/lib/labels";
 import type { Edge, Trust } from "@/lib/okf";
 
@@ -42,19 +43,23 @@ export function Explorer({
   height: number;
 }) {
   const [query, setQuery] = useState("");
-  const [type, setType] = useState("");
+  // 空なら種類で絞り込まない
+  const [types, setTypes] = useState<string[]>([]);
   const [attentionOnly, setAttentionOnly] = useState(false);
   const [active, setActive] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
   const visible = items.filter(
     (i) =>
-      (!type || i.type === type) &&
+      (types.length === 0 || types.includes(i.type)) &&
       (!attentionOnly || i.attention.length > 0) &&
       [i.id, i.title, i.description ?? "", ...i.tags].some((s) =>
         s.toLowerCase().includes(q),
       ),
   );
+  const allTypes = [...new Set(items.map((i) => i.type))].sort();
+  const toggleType = (t: string) =>
+    setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   const shown = new Map(visible.map((i) => [i.id, i]));
   const links = edges.filter((e) => shown.has(e.from) && shown.has(e.to));
   const focus = active ? shown.get(active) : undefined;
@@ -72,7 +77,7 @@ export function Explorer({
       const other = e.from === i.id ? e.to : e.to === i.id ? e.from : null;
       return other ? sum + Math.sign(shown.get(other)!.y - i.y) : sum;
     }, 0);
-    return lean > 0 ? i.y - 16 : i.y + 24;
+    return lean > 0 ? i.y - 19 : i.y + 28;
   };
 
   const hover = (id: string) => ({
@@ -93,17 +98,6 @@ export function Explorer({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <select
-          aria-label="種類で絞り込む"
-          className="control"
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-        >
-          <option value="">すべての種類</option>
-          {[...new Set(items.map((i) => i.type))].sort().map((t) => (
-            <option key={t}>{t}</option>
-          ))}
-        </select>
         <label className="flex h-10 items-center gap-2 whitespace-nowrap">
           <input
             type="checkbox"
@@ -116,6 +110,34 @@ export function Explorer({
         <p className="text-sm text-muted" role="status">
           {items.length}件中 {visible.length}件
         </p>
+      </div>
+      <div
+        role="group"
+        aria-label="種類で絞り込む（複数選択可）"
+        className="mt-3 flex flex-wrap items-center gap-2"
+      >
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={types.length === 0}
+          onClick={() => setTypes([])}
+        >
+          すべての種類
+        </button>
+        {allTypes.map((t) => (
+          <button
+            key={t}
+            type="button"
+            className="chip inline-flex items-center gap-1.5"
+            aria-pressed={types.includes(t)}
+            onClick={() => toggleType(t)}
+          >
+            <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+              <TypeIcon type={t} allTypes={allTypes} />
+            </svg>
+            {t} {items.filter((i) => i.type === t).length}
+          </button>
+        ))}
       </div>
 
       {visible.length === 0 ? (
@@ -158,8 +180,8 @@ export function Explorer({
                     viewBox="0 0 8 8"
                     refX="8"
                     refY="4"
-                    markerWidth="8"
-                    markerHeight="8"
+                    markerWidth="6"
+                    markerHeight="6"
                     markerUnits="userSpaceOnUse"
                     orient="auto"
                   >
@@ -176,10 +198,10 @@ export function Explorer({
                   return (
                     <line
                       key={`${e.from} ${e.to}`}
-                      x1={a.x + ux * 9}
-                      y1={a.y + uy * 9}
-                      x2={b.x - ux * 12}
-                      y2={b.y - uy * 12}
+                      x1={a.x + ux * 13}
+                      y1={a.y + uy * 13}
+                      x2={b.x - ux * 14}
+                      y2={b.y - uy * 14}
                       stroke={on ? "var(--color-accent)" : "var(--color-control)"}
                       strokeWidth={on ? 2 : 1}
                       opacity={focus && !on ? 0.2 : 1}
@@ -199,15 +221,23 @@ export function Explorer({
                     <circle
                       cx={i.x}
                       cy={i.y}
-                      r={7}
+                      r={12}
                       fill={
                         i.attention.length ? "var(--color-paper)" : "var(--color-accent)"
                       }
                       stroke={
                         i.attention.length ? "var(--color-attention)" : "var(--color-accent)"
                       }
-                      strokeWidth={3}
+                      strokeWidth={2}
                     />
+                    <g
+                      transform={`translate(${i.x - 7.5} ${i.y - 7.5}) scale(0.625)`}
+                      color={
+                        i.attention.length ? "var(--color-attention)" : "var(--color-paper)"
+                      }
+                    >
+                      <TypeIcon type={i.type} allTypes={allTypes} />
+                    </g>
                     <text
                       x={i.x}
                       y={labelY(i)}
@@ -232,10 +262,10 @@ export function Explorer({
                 </>
               ) : (
                 <>
-                  矢印は参照の向き。
-                  <span className="text-accent">●</span> 問題なし{" "}
-                  <span className="text-attention">○</span>{" "}
-                  注意が必要。項目に重ねると関係だけを強調します。
+                  アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
+                  <span className="text-accent">塗りつぶし</span>は問題なし、
+                  <span className="text-attention">白抜き</span>
+                  は注意が必要。項目に重ねると関係だけを強調します。
                 </>
               )}
             </figcaption>
