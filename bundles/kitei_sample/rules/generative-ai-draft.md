@@ -10,6 +10,8 @@ sources:
     resource: information-security.md
     title: 情報セキュリティ規程
 x-sample-owner: 情報システム部
+x-sample-relations:
+  - { to: rule-management.md, type: 参考 }
 ---
 
 # この文書の位置づけ

@@ -10,6 +10,8 @@ stale_after: "2026-10-01"
 x-sample-number: 情-01
 x-sample-owner: 情報システム部
 x-sample-effective: "2025-10-01"
+x-sample-relations:
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 第1条（目的）

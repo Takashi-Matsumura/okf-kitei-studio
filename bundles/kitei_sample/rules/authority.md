@@ -10,6 +10,8 @@ stale_after: "2027-04-01"
 x-sample-number: 総-02
 x-sample-owner: 総務部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: ../procedures/approval-request.md, type: 手続き }
 ---
 
 # 第1条（目的）

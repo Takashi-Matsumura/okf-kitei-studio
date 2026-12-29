@@ -8,6 +8,9 @@ generated: { by: "human:sato", at: "2026-04-01T01:00:00Z" }
 verified: { by: "human:ito", at: "2026-04-02T01:00:00Z" }
 stale_after: "2027-04-01"
 x-sample-owner: 総務部
+x-sample-relations:
+  - { to: ../rules/authority.md, type: 根拠 }
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 手順

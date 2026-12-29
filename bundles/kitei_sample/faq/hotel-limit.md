@@ -12,6 +12,8 @@ sources:
     resource: ../rules/travel-expenses.md
     title: 出張旅費規程
 x-sample-owner: 経理部
+x-sample-relations:
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 回答

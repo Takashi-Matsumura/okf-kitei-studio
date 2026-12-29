@@ -42,7 +42,7 @@ async function ImpactView({ params }: Pick<Props, "params">) {
   const id = segments.map(decodeURIComponent).join("/");
   const target = bundle.concepts.find((c) => c.id === id);
   if (!target) notFound();
-  const { direct, indirect, unlinked } = createImpact(bundle).of(id);
+  const { direct, indirect, excluded, unlinked } = createImpact(bundle).of(id);
 
   return (
     <>
@@ -67,7 +67,7 @@ async function ImpactView({ params }: Pick<Props, "params">) {
 
       <Section title="直接参照している" count={direct.length}>
         {direct.map((a) => (
-          <Row key={a.concept.id} name={name} concept={a.concept} passages={a.passages} />
+          <Row key={a.concept.id} name={name} concept={a.concept} passages={a.passages} types={a.types} />
         ))}
       </Section>
       <Section
@@ -83,17 +83,39 @@ async function ImpactView({ params }: Pick<Props, "params">) {
       <Section
         title="間接的につながっている"
         count={indirect.length}
-        note="ほかの文書を経由した参照です。影響しないものも多く含みます。"
+        note="ほかの文書を経由した参照のうち、影響が伝わる種類のものです。種類の書かれていない参照も含みます。"
       >
         {indirect.map((a) => (
           <Row
             key={a.concept.id}
             name={name}
             concept={a.concept}
+            types={a.types}
             via={`${a.via.title}を経由（${a.distance}段階）`}
           />
         ))}
       </Section>
+      {excluded.length > 0 && (
+        <details className="mt-8">
+          <summary className="cursor-pointer font-semibold">
+            参照の種類から除いたもの（{excluded.length}件）
+          </summary>
+          <p className="pt-3 text-sm text-muted">
+            途中に「手続き」か「参考」の参照があり、影響しないとみなしたものです。
+          </p>
+          <ul>
+            {excluded.map((a) => (
+              <Row
+                key={a.concept.id}
+                name={name}
+                concept={a.concept}
+                types={a.types}
+                via={`${a.via.title}を経由（${a.distance}段階）`}
+              />
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   );
 }
@@ -136,11 +158,13 @@ function Row({
   name,
   concept,
   passages = [],
+  types = [],
   via,
 }: {
   name: string;
   concept: Concept;
   passages?: Passage[];
+  types?: string[];
   via?: string;
 }) {
   return (
@@ -157,6 +181,7 @@ function Row({
         </p>
       </div>
       <div className="min-w-0 space-y-2 wrap-anywhere">
+        {types.length > 0 && <p className="text-sm">参照の種類: {types.join("、")}</p>}
         {via && <p className="text-sm text-muted">{via}</p>}
         {passages.map((p, i) => (
           <div key={i}>
@@ -179,7 +204,7 @@ function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
   const rows = bundle.concepts
     .filter((c) => c.status !== "deprecated")
     .map((c) => ({ c, ...impact.count(c.id) }))
-    .sort((a, b) => b.direct - a.direct || b.indirect - a.indirect);
+    .sort((a, b) => b.direct - a.direct || b.before - a.before);
   return (
     <>
       <nav aria-label="パンくず" className="text-sm">
@@ -191,8 +216,12 @@ function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
       <p className="mt-2 text-muted">
         参照の多い順です。選ぶと、変更したときに確認が必要な箇所を表示します。
       </p>
+      <p className="mt-1 text-sm text-muted">
+        参照{impact.coverage.total}本のうち{impact.coverage.typed}
+        本に種類（根拠、用語など）があります。間接の件数は、種類で絞り込む前と後です。
+      </p>
       <ul className="mt-6 border-t border-rule">
-        {rows.map(({ c, direct, indirect }) => (
+        {rows.map(({ c, direct, indirect, before }) => (
           <li
             key={c.id}
             className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-rule py-3"
@@ -205,7 +234,7 @@ function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
             </div>
             <p className="tabular-nums">
               直接 {direct}件
-              <span className="ml-3 text-muted">間接 {indirect}件</span>
+              <span className="ml-3 text-muted">間接 {before === indirect ? `${before}件` : `${before} → ${indirect}件`}</span>
             </p>
           </li>
         ))}

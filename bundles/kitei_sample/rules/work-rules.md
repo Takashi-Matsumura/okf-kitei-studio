@@ -14,6 +14,9 @@ sources:
 x-sample-number: 人-01
 x-sample-owner: 人事部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: remote-work.md, type: 参考 }
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 第10条（勤務時間）

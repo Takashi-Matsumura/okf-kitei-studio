@@ -8,6 +8,10 @@ generated: { by: "human:yamada", at: "2026-04-01T01:00:00Z" }
 verified: { by: "human:ito", at: "2026-04-02T01:00:00Z" }
 stale_after: "2027-04-01"
 x-sample-owner: 経理部
+x-sample-relations:
+  - { to: ../rules/travel-expenses.md, type: 根拠 }
+  - { to: ../rules/expense-claims.md, type: 根拠 }
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 出張の前

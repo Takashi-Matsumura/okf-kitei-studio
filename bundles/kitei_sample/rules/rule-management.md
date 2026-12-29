@@ -15,6 +15,8 @@ sources:
 x-sample-number: 総-01
 x-sample-owner: 総務部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 第1条（目的）

@@ -19,6 +19,11 @@ sources:
 x-sample-number: 経-01
 x-sample-owner: 経理部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: expense-claims.md, type: 根拠 }
+  - { to: ../procedures/business-trip.md, type: 手続き }
+  - { to: travel-expenses-2023.md, type: 参考 }
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 第1条（目的）

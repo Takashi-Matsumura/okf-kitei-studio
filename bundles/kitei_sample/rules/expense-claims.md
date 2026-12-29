@@ -10,6 +10,8 @@ stale_after: "2027-04-01"
 x-sample-number: 経-02
 x-sample-owner: 経理部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: authority.md, type: 根拠 }
 ---
 
 # 第1条（目的）

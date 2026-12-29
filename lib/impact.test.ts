@@ -54,6 +54,32 @@ test("廃止済みの規程は対象にしない", () => {
   assert.ok(![...ids(r.direct), ...ids(r.indirect)].includes("rules/travel-expenses-2023"));
 });
 
+test("参照の種類で間接参照を絞り込む", () => {
+  // 職務権限規程からの参照は「手続き」なので、その先には伝わらない
+  assert.deepEqual(impact.count("procedures/approval-request"), {
+    direct: 1,
+    indirect: 0,
+    before: 10,
+  });
+  assert.deepEqual(ids(impact.of("rules/authority").indirect), [
+    "faq/hotel-limit",
+    "procedures/business-trip",
+    "rules/travel-expenses",
+  ]);
+});
+
+test("種類で絞り込んでも、直接の参照は減らさない", () => {
+  const plain = createImpact({
+    ...bundle,
+    concepts: bundle.concepts.map((c) => ({ ...c, frontmatter: {} })),
+  });
+  for (const c of bundle.concepts) {
+    assert.equal(impact.count(c.id).direct, plain.count(c.id).direct);
+    // 種類がなければ、絞り込みは起こらない
+    assert.equal(plain.count(c.id).indirect, plain.count(c.id).before);
+  }
+});
+
 test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
   const r = impact.of("rules/information-security");
   const draft = r.direct.find((a) => a.concept.id === "rules/generative-ai-draft")!;

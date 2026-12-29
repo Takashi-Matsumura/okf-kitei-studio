@@ -10,6 +10,10 @@ stale_after: "2027-04-01"
 x-sample-number: 人-02
 x-sample-owner: 人事部
 x-sample-effective: "2026-04-01"
+x-sample-relations:
+  - { to: work-rules.md, type: 根拠 }
+  - { to: information-security.md, type: 根拠 }
+  - { to: ../terms/department-head.md, type: 用語 }
 ---
 
 # 第1条（目的）
