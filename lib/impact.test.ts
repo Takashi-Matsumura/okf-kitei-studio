@@ -25,7 +25,7 @@ test("「所属長」を直接参照する概念を、条文とともに挙げ�
     {
       heading: "第3条（宿泊費）",
       text: "やむを得ず上限を超える場合は、事前に所属長の承認を受ける。",
-      article: "article-3",
+      article: "lodging",
       targets: [undefined],
     },
   ]);
@@ -90,15 +90,15 @@ test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
 });
 
 test("条を選ぶと、その条か文書全体への参照だけを挙げる", () => {
-  const at = (n: number) => impact.of("rules/travel-expenses", `article-${n}`);
-  assert.deepEqual(ids(at(3).direct), ["faq/hotel-limit", "procedures/business-trip"]);
-  assert.deepEqual(ids(at(4).direct), []);
-  assert.deepEqual(ids(at(4).otherArticles), ["faq/hotel-limit", "procedures/business-trip"]);
+  const at = (article: string) => impact.of("rules/travel-expenses", article);
+  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip"]);
+  assert.deepEqual(ids(at("allowance").direct), []);
+  assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip"]);
 });
 
 test("間接参照は、条のつながりだけをたどる", () => {
   // 経費精算規程の第4条が根拠。出張手順が参照するのは第2条なので、伝わらない
-  assert.deepEqual(ids(impact.of("rules/authority", "article-2").indirect), [
+  assert.deepEqual(ids(impact.of("rules/authority", "approvers").indirect), [
     "rules/travel-expenses",
   ]);
 });

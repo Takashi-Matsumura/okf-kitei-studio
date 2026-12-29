@@ -18,7 +18,7 @@ x-sample-relations:
 
 1. 行き先、日程、目的、概算費用を書いて、出張を申請する。
 2. [所属長](../terms/department-head.md)の承認を受ける。
-3. 宿泊費が[出張旅費規程](../rules/travel-expenses.md#article-3)の上限を超える場合は、理由も添える。
+3. 宿泊費が[出張旅費規程](../rules/travel-expenses.md#lodging)の上限を超える場合は、理由も添える。
 
 # 出張中
 
@@ -26,6 +26,6 @@ x-sample-relations:
 
 # 帰着の後
 
-1. 帰着日から30日以内に精算を申請する。期限は[経費精算規程](../rules/expense-claims.md#article-2)による。
+1. 帰着日から30日以内に精算を申請する。期限は[経費精算規程](../rules/expense-claims.md#deadline)による。
 2. 宿泊費の領収書を添付する。
 3. 経理部の確認後、立て替えた金額と日当が支払われる。

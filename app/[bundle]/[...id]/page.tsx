@@ -12,7 +12,7 @@ import {
   TRUST_LABEL,
 } from "@/lib/labels";
 import { requestTime } from "@/lib/now";
-import { type Concept, freshness, parseTimestamp, resolveTarget } from "@/lib/okf";
+import { type Concept, findArticle, freshness, parseTimestamp, resolveTarget } from "@/lib/okf";
 
 type Params = PageProps<"/[bundle]/[...id]">["params"];
 
@@ -66,7 +66,12 @@ async function ConceptView({ params }: { params: Params }) {
 
   const files = new Set(bundle.files);
   const ids = new Set(bundle.concepts.map((x) => x.id));
-  const resolve = (value: string) => resolveTarget(value, c.file, files, ids);
+  const resolve = (value: string) => {
+    const t = resolveTarget(value, c.file, files, ids);
+    // 条番号で書かれたリンクも、見出しの id（目印）に合わせる
+    const article = t.kind === "concept" && findArticle(bundle.articles[t.id], t.fragment);
+    return article ? { ...t, fragment: article.id } : t;
+  };
   const hrefFor = (id: string) => conceptHref(name, id);
   const related = (pick: string[]) =>
     bundle.concepts.filter((x) => pick.includes(x.id));

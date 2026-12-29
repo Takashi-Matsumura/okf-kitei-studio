@@ -16,19 +16,19 @@ x-sample-relations:
   - { to: ../terms/department-head.md, type: 用語 }
 ---
 
-# 第1条（目的）
+# 第1条（目的） <a id="purpose"></a>
 
 この規程は、[就業規則](work-rules.md)に基づき、自宅で勤務する場合の決まりを定める。
 
-# 第2条（対象者）
+# 第2条（対象者） <a id="eligibility"></a>
 
 入社から3か月を経過し、[所属長](../terms/department-head.md)の許可を受けた社員を対象とする。
 
-# 第3条（日数）
+# 第3条（日数） <a id="days"></a>
 
 在宅勤務は、週3日を上限とする。
 
-# 第4条（情報の取り扱い）
+# 第4条（情報の取り扱い） <a id="information"></a>
 
 在宅勤務中も[情報セキュリティ規程](information-security.md)を守り、社外秘の書類を自宅で印刷してはならない。
 

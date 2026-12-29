@@ -91,18 +91,54 @@ test("見出しから条を読み取る", () => {
   assert.equal(articleId("附則"), undefined);
 });
 
-test("参照先の条がなくなると警告する", () => {
+/** 規程 a と、それを参照する b だけのバンドルを読む */
+function withArticles(a: string, b: string) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "okf-"));
   try {
-    fs.writeFileSync(path.join(dir, "a.md"), "---\ntype: 規程\n---\n# 第1条\n");
-    fs.writeFileSync(
-      path.join(dir, "b.md"),
-      "---\ntype: 規程\n---\n[ある](a.md#article-1) [ない](a.md#article-2)\n",
-    );
-    assert.deepEqual(loadBundleFrom(dir).warnings, [
-      "b.md: 参照先の条がありません（a.md#article-2）",
-    ]);
+    fs.writeFileSync(path.join(dir, "a.md"), `---\ntype: 規程\n---\n${a}\n`);
+    fs.writeFileSync(path.join(dir, "b.md"), b);
+    return loadBundleFrom(dir);
   } finally {
     fs.rmSync(dir, { recursive: true });
   }
+}
+const link = (url: string, label = "a") => `---\ntype: 規程\n---\n[${label}](${url})\n`;
+
+test("参照先の条がなくなると警告する", () => {
+  assert.deepEqual(withArticles("# 第1条", link("a.md#article-1")).warnings, []);
+  assert.deepEqual(withArticles("# 第1条", link("a.md#article-2")).warnings, [
+    "b.md: 参照先の条がありません（a.md#article-2）",
+  ]);
+  assert.deepEqual(withArticles("# 第1条", link("a.md#lodging")).warnings, [
+    "b.md: 参照先の条がありません（a.md#lodging）",
+  ]);
+});
+
+test("目印は条番号より優先し、番号での参照や重複を警告する", () => {
+  const a = '# 第3条（宿泊費） <a id="lodging"></a>';
+  const ok = withArticles(a, link("a.md#lodging"));
+  assert.deepEqual(ok.warnings, []);
+  assert.deepEqual(ok.articles.a, [
+    { id: "lodging", number: "article-3", heading: "第3条（宿泊費）" },
+  ]);
+  assert.match(withArticles(a, link("a.md#article-3")).warnings[0], /条番号で参照/);
+  assert.match(withArticles(`${a}\n\n${a}`, link("a.md")).warnings[0], /重複/);
+});
+
+test("文中や脚注に書かれた条番号が古いと警告する", () => {
+  const a = '# 第4条（宿泊費） <a id="lodging"></a>';
+  assert.deepEqual(withArticles(a, link("a.md#lodging", "旅費規程第4条")).warnings, []);
+  assert.match(
+    withArticles(a, link("a.md#lodging", "旅費規程第3条")).warnings[0],
+    /「旅費規程第3条」→ 第4条（宿泊費）/,
+  );
+  const footnote = `---
+type: 規程
+sources: [{ id: travel, resource: "a.md#lodging" }]
+---
+上限がある。[^travel]
+
+[^travel]: 旅費規程 第3条
+`;
+  assert.match(withArticles(a, footnote).warnings[0], /条番号が現在と違います/);
 });

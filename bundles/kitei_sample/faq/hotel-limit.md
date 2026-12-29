@@ -9,7 +9,7 @@ verified: { by: "process:kitei-link-check", at: "2026-12-28T00:00:00Z" }
 stale_after: "2027-04-01"
 sources:
   - id: travel
-    resource: ../rules/travel-expenses.md#article-3
+    resource: ../rules/travel-expenses.md#lodging
     title: 出張旅費規程
 x-sample-owner: 経理部
 x-sample-relations:

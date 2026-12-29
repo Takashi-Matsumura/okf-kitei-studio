@@ -18,4 +18,4 @@ x-sample-relations:
 
 # 間違えやすい点
 
-所属長は、支出の決裁者と同じとは限らない。決裁者は金額によって変わるため、[職務権限規程](../rules/authority.md#article-2)で確かめる。
+所属長は、支出の決裁者と同じとは限らない。決裁者は金額によって変わるため、[職務権限規程](../rules/authority.md#approvers)で確かめる。

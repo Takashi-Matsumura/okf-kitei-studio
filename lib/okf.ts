@@ -1,7 +1,7 @@
 // OKF v0.3 の読み込み処理。§ は SPEC.md の節番号。
 import fs from "node:fs";
 import path from "node:path";
-import type { Nodes } from "mdast";
+import type { Heading, Nodes } from "mdast";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
@@ -41,6 +41,15 @@ export type Concept = {
   body: string;
 };
 
+/** 参照先として指定できる見出し */
+export type Article = {
+  /** 目印（`<a id>`）。なければ条番号から作った article-3 など */
+  id: string;
+  /** 条番号から作った article-3 など。条でない見出しにはない */
+  number?: string;
+  heading: string;
+};
+
 export type Edge = { from: string; to: string };
 export type Bundle = {
   title: string;
@@ -51,6 +60,8 @@ export type Bundle = {
   /** バンドル内の全ファイル（bundle root からの相対パス） */
   files: string[];
   edges: Edge[];
+  /** 概念ごとの、参照先として指定できる見出し */
+  articles: Record<string, Article[]>;
   warnings: string[];
 };
 
@@ -210,6 +221,37 @@ export function articleId(heading: string): string | undefined {
   return m ? `article-${m[1]}${m[2] ? `-${m[2]}` : ""}` : undefined;
 }
 
+const ANCHOR = /^<a id="([A-Za-z][\w-]*)">$/;
+export const isAnchorHtml = (n: Nodes) =>
+  n.type === "html" && (ANCHOR.test(n.value) || n.value === "</a>");
+
+/**
+ * 見出しを、参照先として指定できる形で読む。条番号が変わっても参照が切れないよう、
+ * `# 第3条（宿泊費） <a id="lodging"></a>` の目印を条番号より優先する。
+ */
+export function readArticle(node: Heading): Article | undefined {
+  const heading = plainText(node).trim();
+  const number = articleId(heading);
+  const anchor = node.children
+    .map((c) => (c.type === "html" ? c.value.match(ANCHOR)?.[1] : undefined))
+    .find(Boolean);
+  const id = anchor ?? number;
+  return id ? { id, heading, ...(number && { number }) } : undefined;
+}
+
+/** `#` の値が指す見出し。目印でも条番号でも指定できる */
+export function findArticle(articles: Article[], fragment: string | undefined) {
+  if (!fragment) return undefined;
+  return (
+    articles.find((a) => a.id === fragment) ??
+    articles.find((a) => a.number === fragment)
+  );
+}
+
+/** 「出張旅費規程 第3条」などの文字に含まれる条番号 */
+const writtenNumbers = (s: string) =>
+  (s.normalize("NFKC").match(/第\d+条(?:の\d+)?/g) ?? []).map((x) => articleId(x)!);
+
 /** §6: リンクとパスフィールドの共通の解決規則。ファイルは読まない */
 export function resolveTarget(
   value: string,
@@ -240,17 +282,22 @@ export function resolveTarget(
 }
 
 function scanBody(body: string) {
-  const urls: string[] = [];
-  const articles = new Set<string>();
+  const links: { url: string; text: string }[] = [];
+  const articles: Article[] = [];
+  const footnotes = new Map<string, string>();
   const tree = unified().use(remarkParse).use(remarkGfm).parse(body);
   visit(tree, (node) => {
-    if (node.type === "link" || node.type === "definition") urls.push(node.url);
+    if (node.type === "link") links.push({ url: node.url, text: plainText(node) });
+    if (node.type === "definition") links.push({ url: node.url, text: "" });
+    if (node.type === "footnoteDefinition") {
+      footnotes.set(node.identifier.toLowerCase(), plainText(node));
+    }
     if (node.type === "heading") {
-      const id = articleId(plainText(node));
-      if (id) articles.add(id);
+      const article = readArticle(node);
+      if (article) articles.push(article);
     }
   });
-  return { links: urls.filter((u) => !u.startsWith("#")), articles };
+  return { links: links.filter((l) => !l.url.startsWith("#")), articles, footnotes };
 }
 
 /** §6.2: パスまたは URI を持つフィールド */
@@ -310,24 +357,53 @@ export function loadBundleFrom(root: string): Bundle {
   const edges = new Map<string, Edge>();
   const scanned = new Map(concepts.map((c) => [c.id, scanBody(c.body)]));
   for (const c of concepts) {
-    const { links } = scanned.get(c.id)!;
-    for (const value of new Set([...links, ...pathFields(c).map((f) => f.value)])) {
+    const { links, articles, footnotes } = scanned.get(c.id)!;
+    const warn = (message: string) => warnings.push(`${c.file}: ${message}`);
+
+    const seen = new Set<string>();
+    for (const { id } of articles) {
+      if (seen.has(id)) warn(`同じ目印または条番号が重複しています（${id}）`);
+      seen.add(id);
+    }
+
+    const refs = [
+      ...links.map((l) => ({ value: l.url, written: l.text })),
+      ...pathFields(c).map((f) => ({ value: f.value, written: "" })),
+      // §5.1: 脚注のラベルは sources の id と対応する
+      ...c.sources.map((s) => ({
+        value: s.resource,
+        written: (s.id && footnotes.get(s.id.toLowerCase())) ?? "",
+      })),
+    ];
+    const found = new Set<string>();
+    for (const { value, written } of refs) {
       const t = resolveTarget(value, c.file, fileSet, ids);
-      if (
-        t.kind === "concept" &&
-        t.fragment?.startsWith("article-") &&
-        !scanned.get(t.id)!.articles.has(t.fragment)
-      ) {
-        warnings.push(`${c.file}: 参照先の条がありません（${value}）`);
+      if (t.kind !== "concept") continue;
+      if (t.id !== c.id) edges.set(`${c.id}\n${t.id}`, { from: c.id, to: t.id });
+      if (!t.fragment) continue;
+
+      const targets = scanned.get(t.id)!.articles;
+      const article = findArticle(targets, t.fragment);
+      if (!article) {
+        if (targets.length > 0 || t.fragment.startsWith("article-")) {
+          found.add(`参照先の条がありません（${value}）`);
+        }
+        continue;
       }
-      if (t.kind === "concept" && t.id !== c.id) {
-        edges.set(`${c.id}\n${t.id}`, { from: c.id, to: t.id });
+      if (article.id !== article.number && t.fragment === article.number) {
+        found.add(`目印のある条を、条番号で参照しています（${value} → #${article.id}）`);
+      }
+      const numbers = writtenNumbers(written);
+      if (article.number && numbers.length > 0 && !numbers.includes(article.number)) {
+        found.add(`文中の条番号が現在と違います（「${written.trim()}」→ ${article.heading}）`);
       }
     }
-    for (const value of new Set(links)) {
+    found.forEach(warn);
+
+    for (const value of new Set(links.map((l) => l.url))) {
       const t = resolveTarget(value, c.file, fileSet, ids);
       if (t.kind === "missing" || t.kind === "outside") {
-        warnings.push(`${c.file}: リンク先がバンドル内にありません（${value}）`);
+        warn(`リンク先がバンドル内にありません（${value}）`);
       }
     }
   }
@@ -344,6 +420,7 @@ export function loadBundleFrom(root: string): Bundle {
     concepts,
     files,
     edges: [...edges.values()],
+    articles: Object.fromEntries([...scanned].map(([id, x]) => [id, x.articles])),
     warnings,
   };
 }

@@ -26,15 +26,15 @@ x-sample-relations:
   - { to: ../terms/department-head.md, type: 用語 }
 ---
 
-# 第1条（目的）
+# 第1条（目的） <a id="purpose"></a>
 
 この規程は、社員が国内に出張するときの旅費について定める。
 
-# 第2条（交通費）
+# 第2条（交通費） <a id="transport"></a>
 
 最も経済的な通常の経路による実費を支給する。
 
-# 第3条（宿泊費）
+# 第3条（宿泊費） <a id="lodging"></a>
 
 宿泊費は、次の金額（1泊・税込）を上限として実費を支給する。[^board-2026-03]
 
@@ -45,11 +45,11 @@ x-sample-relations:
 
 やむを得ず上限を超える場合は、事前に[所属長](../terms/department-head.md)の承認を受ける。
 
-# 第4条（日当）
+# 第4条（日当） <a id="allowance"></a>
 
 宿泊を伴う出張には、1日につき2,000円を支給する。
 
-# 第5条（手続き）
+# 第5条（手続き） <a id="procedure"></a>
 
 1. 申請と精算は、[出張の申請から精算まで](../procedures/business-trip.md)による。
 2. この規程にない事項は、[経費精算規程](expense-claims.md)による。

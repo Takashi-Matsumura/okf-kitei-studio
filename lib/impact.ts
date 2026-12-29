@@ -5,12 +5,13 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { visitParents } from "unist-util-visit-parents";
 import {
-  articleId,
   type Bundle,
   type Concept,
   type Edge,
+  findArticle,
   pathFields,
   plainText,
+  readArticle,
   resolveTarget,
 } from "./okf.ts";
 
@@ -18,9 +19,9 @@ import {
 export type Passage = {
   heading?: string;
   text: string;
-  /** この箇所が属する条（article-3 など）。条の外なら undefined */
+  /** この箇所が属する条の目印（なければ article-3 など）。条の外なら undefined */
   article?: string;
-  /** 参照先として指定された条。条の指定がないリンクは undefined */
+  /** 参照先として指定された条の目印。条の指定がないリンクは undefined */
   targets: (string | undefined)[];
   unlinked?: true;
 };
@@ -71,9 +72,9 @@ function passages(
   let article: { id: string; depth: number } | undefined;
   visitParents(tree, (node, ancestors) => {
     if (node.type === "heading") {
-      heading = plainText(node);
-      const id = articleId(heading);
-      if (id) article = { id, depth: node.depth };
+      heading = plainText(node).trim();
+      const found = readArticle(node);
+      if (found) article = { id: found.id, depth: node.depth };
       else if (article && node.depth <= article.depth) article = undefined;
     }
     const hit = match(node);
@@ -94,17 +95,6 @@ function passages(
   return [...found.values()];
 }
 
-/** 文書にある条の一覧 */
-export function articlesOf(c: Concept): { id: string; heading: string }[] {
-  const result: { id: string; heading: string }[] = [];
-  visit(parse(c.body), "heading", (node) => {
-    const heading = plainText(node);
-    const id = articleId(heading);
-    if (id) result.push({ id, heading });
-  });
-  return result;
-}
-
 export function createImpact(
   bundle: Bundle,
   { types: useTypes = true, articles: useArticles = true }: Options = {},
@@ -121,8 +111,8 @@ export function createImpact(
     if (typeof value !== "string") return undefined;
     const t = resolveTarget(value, from.file, files, ids);
     if (t.kind !== "concept" || t.id !== to) return undefined;
-    // article- 以外の # は条の指定とみなさず、文書全体への参照として扱う
-    return { target: t.fragment?.startsWith("article-") ? t.fragment : undefined };
+    // 見つからない条への参照は、見落とさないよう文書全体への参照として扱う
+    return { target: findArticle(bundle.articles[to], t.fragment)?.id };
   }
 
   function references(from: Concept, to: string): Passage[] {

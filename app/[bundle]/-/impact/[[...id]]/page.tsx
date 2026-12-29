@@ -9,8 +9,8 @@ import {
   listBundles,
   loadBundle,
 } from "@/lib/bundles";
-import { articlesOf, createImpact, type Passage } from "@/lib/impact";
-import { type Bundle, type Concept, ownerOf } from "@/lib/okf";
+import { createImpact, type Passage } from "@/lib/impact";
+import { type Article, type Bundle, type Concept, ownerOf } from "@/lib/okf";
 
 type Props = PageProps<"/[bundle]/-/impact/[[...id]]">;
 
@@ -43,7 +43,7 @@ async function ImpactView({ params, searchParams }: Props) {
   const target = bundle.concepts.find((c) => c.id === id);
   if (!target) notFound();
   const impact = createImpact(bundle);
-  const articles = articlesOf(target);
+  const articles = bundle.articles[id];
   const { article: wanted } = await searchParams;
   const article = articles.find((a) => a.id === wanted);
   const { direct, otherArticles, indirect, excluded, unlinked } = impact.of(
@@ -94,7 +94,7 @@ async function ImpactView({ params, searchParams }: Props) {
 
       <Section title="直接参照している" count={direct.length}>
         {direct.map((a) => (
-          <Row key={a.concept.id} name={name} concept={a.concept} passages={a.passages} types={a.types} />
+          <Row key={a.concept.id} name={name} concept={a.concept} passages={a.passages} types={a.types} articles={articles} />
         ))}
       </Section>
       <Section
@@ -135,6 +135,7 @@ async function ImpactView({ params, searchParams }: Props) {
                 concept={a.concept}
                 passages={a.passages}
                 types={a.types}
+                articles={articles}
               />
             ))}
           </ul>
@@ -164,11 +165,6 @@ async function ImpactView({ params, searchParams }: Props) {
     </>
   );
 }
-
-const articleLabel = (id: string | undefined) => {
-  const [, no, sub] = id?.split("-") ?? [];
-  return no ? `第${no}条${sub ? `の${sub}` : ""}` : "全体";
-};
 
 function Section({
   title,
@@ -209,12 +205,15 @@ function Row({
   concept,
   passages = [],
   types = [],
+  articles = [],
   via,
 }: {
   name: string;
   concept: Concept;
   passages?: Passage[];
   types?: string[];
+  /** 参照先の文書にある条。いまの条番号で表示するために使う */
+  articles?: Article[];
   via?: string;
 }) {
   return (
@@ -244,7 +243,9 @@ function Row({
             <p>{p.text}</p>
             {!p.unlinked && p.targets.some(Boolean) && (
               <p className="text-sm text-muted">
-                参照先: {p.targets.map(articleLabel).join("、")}
+                参照先: {p.targets
+                  .map((t) => articles.find((a) => a.id === t)?.heading ?? "全体")
+                  .join("、")}
               </p>
             )}
           </div>
