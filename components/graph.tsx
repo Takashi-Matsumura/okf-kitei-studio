@@ -7,6 +7,8 @@ import { LABEL_SIZE, placeLabels, shorten } from "@/lib/label-placement";
 import type { Point, Point3 } from "@/lib/layout";
 import type { Edge, Trust } from "@/lib/okf";
 import {
+  between,
+  centerOn,
   INITIAL_VIEW,
   nodeRadius,
   pan,
@@ -34,6 +36,8 @@ const HEIGHT = 520;
 const DRAG_THRESHOLD = 4;
 const STEP = Math.PI / 12;
 const PAN_STEP = 40;
+/** 中央の文書を切り替えるときの動きの長さ（ミリ秒） */
+const CENTER_MS = 450;
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -72,7 +76,9 @@ export function Graph({
   const [view, setView] = useState(INITIAL_VIEW);
   // ドラッグ中は名前を置く側を固定する
   const [held, setHeld] = useState<Map<string, number>>();
+  const [centerId, setCenterId] = useState<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
+  const frame = useRef(0);
   // 押している指（マウスを含む）の位置。pinched は、すべて離すまで真のまま
   const gesture = useRef({ points: new Map<number, Point>(), pinched: false });
   const dragged = useRef(false);
@@ -99,6 +105,8 @@ export function Graph({
       el.removeEventListener("touchmove", onTouch);
     };
   }, []);
+
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const radius = nodeRadius(items.length);
   const nodes = items
@@ -134,9 +142,42 @@ export function Graph({
   /** 奥にあるものほど薄くする */
   const fade = (depth: number) => 0.7 + 0.3 * depth;
 
+  const holdLabels = () =>
+    setHeld(new Map([...labels].map(([id, l]) => [id, l.side])));
+  const reset = () => {
+    cancelAnimationFrame(frame.current);
+    setHeld(undefined);
+    setCenterId(null);
+    setView(INITIAL_VIEW);
+  };
+  /** どこへ動いたか追えるよう、少しずつ中央へ寄せる */
+  const moveToCenter = (item: Item) => {
+    const from = view;
+    const to = centerOn(
+      item.position,
+      items.map((i) => i.position),
+    );
+    cancelAnimationFrame(frame.current);
+    setCenterId(item.id);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setView((v) => ({ ...v, ...to }));
+      return;
+    }
+    holdLabels();
+    let start: number | undefined;
+    const step = (now: number) => {
+      start ??= now;
+      const t = Math.min((now - start) / CENTER_MS, 1);
+      setView((v) => ({ ...v, ...between(from, to, 1 - (1 - t) ** 3) }));
+      if (t < 1) frame.current = requestAnimationFrame(step);
+      else setHeld(undefined);
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+
   const startDrag = () => {
     dragged.current = true;
-    setHeld(new Map([...labels].map(([id, l]) => [id, l.side])));
+    holdLabels();
   };
   const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
@@ -202,7 +243,7 @@ export function Graph({
       );
     } else if (e.key === "+" || e.key === "=") setView((v) => zoomBy(v, 1.25));
     else if (e.key === "-") setView((v) => zoomBy(v, 0.8));
-    else if (e.key === "0") setView(INITIAL_VIEW);
+    else if (e.key === "0") reset();
     else return;
     e.preventDefault();
   };
@@ -283,8 +324,22 @@ export function Graph({
                 href={n.href}
                 aria-label={`${n.title}（${n.type}）`}
                 {...hover(n.id)}
+                onClick={(e) => {
+                  // 別タブで開くブラウザの動作はそのまま残す
+                  if (e.metaKey || e.ctrlKey) moveToCenter(n);
+                }}
               >
                 <circle cx={n.x} cy={n.y} r={n.r + 4} fill="transparent" />
+                {n.id === centerId && (
+                  <circle
+                    cx={n.x}
+                    cy={n.y}
+                    r={n.r + 5}
+                    fill="none"
+                    stroke="var(--color-ink)"
+                    strokeWidth={1.5}
+                  />
+                )}
                 {/* 薄くしても後ろの線が透けないよう、下地を敷く */}
                 <circle cx={n.x} cy={n.y} r={n.r} fill="var(--color-paper)" />
                 <g opacity={focus ? (near.has(n.id) ? 1 : 0.25) : fade(n.depth)}>
@@ -336,7 +391,7 @@ export function Graph({
           className="absolute top-2 right-2 grid size-9 cursor-pointer place-items-center rounded-[var(--radius)] border border-control bg-paper hover:bg-surface"
           aria-label="視点を戻す"
           title="視点を戻す（0）"
-          onClick={() => setView(INITIAL_VIEW)}
+          onClick={reset}
         >
           <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
             <path
@@ -362,6 +417,7 @@ export function Graph({
               {"ドラッグで回転、Shift + ドラッグで移動、"}
               {"Ctrl / ⌘ + ホイール（トラックパッドはピンチ）で拡大。"}
               {"グラフを選ぶと、矢印キー、Shift + 矢印キー、＋ / − でも操作できます。"}
+              {"⌘ / Ctrl + クリックで、別タブで開いてその文書を中央に置きます。"}
             </span>
             <span className="hidden pointer-coarse:inline">
               1本指で左右に回転、2本指で拡大と移動。

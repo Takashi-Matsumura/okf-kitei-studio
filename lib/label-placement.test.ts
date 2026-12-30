@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
 import { layoutGraph, type Point3 } from "./layout.ts";
 import { type Edge, loadBundleFrom } from "./okf.ts";
-import { INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
+import { centerOn, INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
 
 const WIDTH = 640;
 const HEIGHT = 520;
@@ -117,4 +117,21 @@ test("2本指で広げると拡大し、そのまま動かすと移動する", (
   });
   const wide = pinch(INITIAL_VIEW, [a, b], [{ x: -100, y: 0 }, { x: 100, y: 0 }]);
   assert.deepEqual(wide, { ...INITIAL_VIEW, zoom: 2 });
+});
+
+test("どの文書を中央に置いても、中央に表示され、すべての点が枠に収まる", () => {
+  for (const { positions } of [...samples, many]) {
+    const points = Object.values(positions);
+    for (const center of points) {
+      for (const yaw of [0, 1, 2, 3, 4, 5]) {
+        const view = rotate({ ...INITIAL_VIEW, ...centerOn(center, points) }, yaw, 0);
+        const middle = project(center, view, WIDTH, HEIGHT, 12);
+        assert.deepEqual([middle.x, middle.y], [WIDTH / 2, HEIGHT / 2]);
+        for (const p of points) {
+          const { x, y } = project(p, view, WIDTH, HEIGHT, 12);
+          assert.ok(x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT);
+        }
+      }
+    }
+  }
 });
