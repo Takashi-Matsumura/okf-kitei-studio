@@ -4,7 +4,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { stringify } from "yaml";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
-import { bundleHref, conceptHref, impactHref, listBundles, loadBundle } from "@/lib/bundles";
+import {
+  bundleHref,
+  conceptHref,
+  EDITABLE,
+  editHref,
+  impactHref,
+  listBundles,
+  loadBundle,
+} from "@/lib/bundles";
 import {
   attentionReasons,
   FRESHNESS_LABEL,
@@ -12,7 +20,7 @@ import {
   TRUST_LABEL,
 } from "@/lib/labels";
 import { requestTime } from "@/lib/now";
-import { type Concept, findArticle, freshness, parseTimestamp, resolveTarget } from "@/lib/okf";
+import { type Concept, freshness, linkResolver, parseTimestamp } from "@/lib/okf";
 
 type Params = PageProps<"/[bundle]/[...id]">["params"];
 
@@ -64,14 +72,7 @@ async function ConceptView({ params }: { params: Params }) {
   const fresh = freshness(c.staleAfter, await requestTime());
   const attention = attentionReasons(c.status, c.trust, fresh);
 
-  const files = new Set(bundle.files);
-  const ids = new Set(bundle.concepts.map((x) => x.id));
-  const resolve = (value: string) => {
-    const t = resolveTarget(value, c.file, files, ids);
-    // 条番号で書かれたリンクも、見出しの id（目印）に合わせる
-    const article = t.kind === "concept" && findArticle(bundle.articles[t.id], t.fragment);
-    return article ? { ...t, fragment: article.id } : t;
-  };
+  const resolve = linkResolver(bundle, c.file);
   const hrefFor = (id: string) => conceptHref(name, id);
   const related = (pick: string[]) =>
     bundle.concepts.filter((x) => pick.includes(x.id));
@@ -85,7 +86,14 @@ async function ConceptView({ params }: { params: Params }) {
           {bundle.title}
         </Link>
       </nav>
-      <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">{c.title}</h1>
+      <div className="mt-3 flex items-start justify-between gap-4">
+        <h1 className="min-w-0 text-2xl font-semibold wrap-anywhere">{c.title}</h1>
+        {EDITABLE && (
+          <Link className="chip flex shrink-0 items-center" href={editHref(name, c.id)}>
+            編集する
+          </Link>
+        )}
+      </div>
       <p className="mt-1 text-sm text-muted">
         {c.type}・<code>{c.file}</code>
       </p>
