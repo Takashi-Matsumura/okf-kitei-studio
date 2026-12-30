@@ -4,9 +4,17 @@ import Link from "next/link";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { TypeIcon } from "@/components/type-icon";
 import { LABEL_SIZE, placeLabels, shorten } from "@/lib/label-placement";
-import type { Point3 } from "@/lib/layout";
+import type { Point, Point3 } from "@/lib/layout";
 import type { Edge, Trust } from "@/lib/okf";
-import { INITIAL_VIEW, nodeRadius, pan, project, rotate, zoomBy } from "@/lib/projection";
+import {
+  INITIAL_VIEW,
+  nodeRadius,
+  pan,
+  pinch,
+  project,
+  rotate,
+  zoomBy,
+} from "@/lib/projection";
 
 export type Item = {
   id: string;
@@ -33,6 +41,16 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowDown: [0, 1],
 };
 
+/** 画面上の位置を、枠の中央を原点とするグラフの座標に直す */
+function fromCenter(svg: SVGSVGElement, p: Point): Point {
+  const box = svg.getBoundingClientRect();
+  const scale = svg.getScreenCTM()!.a;
+  return {
+    x: (p.x - box.x - box.width / 2) / scale,
+    y: (p.y - box.y - box.height / 2) / scale,
+  };
+}
+
 export function Graph({
   items,
   edges,
@@ -55,7 +73,8 @@ export function Graph({
   // ドラッグ中は名前を置く側を固定する
   const [held, setHeld] = useState<Map<string, number>>();
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  // 押している指（マウスを含む）の位置。pinched は、すべて離すまで真のまま
+  const gesture = useRef({ points: new Map<number, Point>(), pinched: false });
   const dragged = useRef(false);
 
   // ページのスクロールを妨げないよう、拡大はピンチか Ctrl / ⌘ + ホイールだけで受け付ける
@@ -64,16 +83,21 @@ export function Graph({
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      const box = el.getBoundingClientRect();
-      const scale = el.getScreenCTM()!.a;
-      const at = {
-        x: (e.clientX - box.x - box.width / 2) / scale,
-        y: (e.clientY - box.y - box.height / 2) / scale,
-      };
+      const at = fromCenter(el, { x: e.clientX, y: e.clientY });
       setView((v) => zoomBy(v, Math.exp(-e.deltaY * 0.005), at));
     };
+    // 2本指の操作だけを受け取り、1本指の縦の動きはページのスクロールに残す
+    const onTouch = (e: TouchEvent) => {
+      if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    };
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    el.addEventListener("touchstart", onTouch, { passive: false });
+    el.addEventListener("touchmove", onTouch, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("touchstart", onTouch);
+      el.removeEventListener("touchmove", onTouch);
+    };
   }, []);
 
   const radius = nodeRadius(items.length);
@@ -110,37 +134,62 @@ export function Graph({
   /** 奥にあるものほど薄くする */
   const fade = (depth: number) => 0.7 + 0.3 * depth;
 
-  const onPointerDown = (e: PointerEvent) => {
-    dragged.current = false;
-    if (e.button === 0 && e.isPrimary) {
-      drag.current = { x: e.clientX, y: e.clientY, moved: false };
+  const startDrag = () => {
+    dragged.current = true;
+    setHeld(new Map([...labels].map(([id, l]) => [id, l.side])));
+  };
+  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    const g = gesture.current;
+    if (e.isPrimary) {
+      g.points.clear();
+      g.pinched = false;
+      dragged.current = false;
+    }
+    g.points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (g.points.size === 2) {
+      g.pinched = true;
+      for (const id of g.points.keys()) e.currentTarget.setPointerCapture(id);
+      startDrag();
     }
   };
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
-    const d = drag.current;
-    if (!d || !e.isPrimary) return;
-    const dx = e.clientX - d.x;
-    const dy = e.clientY - d.y;
-    if (!d.moved) {
+    const g = gesture.current;
+    const last = g.points.get(e.pointerId);
+    if (!last) return;
+    const now = { x: e.clientX, y: e.clientY };
+    if (g.pinched) {
+      const ids = [...g.points.keys()].slice(0, 2);
+      const from = ids.map((id) => g.points.get(id)!);
+      g.points.set(e.pointerId, now);
+      const to = ids.map((id) => g.points.get(id)!);
+      // 指を1本離したあとは、残った指で意図せず回らないよう何もしない
+      if (ids.length < 2) return;
+      const el = e.currentTarget;
+      const [a0, b0] = from.map((p) => fromCenter(el, p));
+      const [a1, b1] = to.map((p) => fromCenter(el, p));
+      setView((v) => pinch(v, [a0, b0], [a1, b1]));
+      return;
+    }
+    const dx = now.x - last.x;
+    const dy = now.y - last.y;
+    if (!dragged.current) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       // 押した時点で捕まえると、点のリンクをクリックできなくなる
       e.currentTarget.setPointerCapture(e.pointerId);
-      d.moved = true;
-      dragged.current = true;
-      setHeld(new Map([...labels].map(([id, l]) => [id, l.side])));
+      startDrag();
     }
-    d.x = e.clientX;
-    d.y = e.clientY;
-    // 画面上の px を、グラフの座標に直す
+    g.points.set(e.pointerId, now);
     const scale = e.currentTarget.getScreenCTM()!.a;
     const move = e.shiftKey;
     setView((v) =>
       move ? pan(v, dx / scale, dy / scale) : rotate(v, dx * 0.008, -dy * 0.008),
     );
   };
-  const endDrag = () => {
-    drag.current = null;
-    setHeld(undefined);
+  const endDrag = (e: PointerEvent) => {
+    const { points } = gesture.current;
+    points.delete(e.pointerId);
+    if (points.size === 0) setHeld(undefined);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -309,9 +358,14 @@ export function Graph({
           </>
         ) : (
           <>
-            {"ドラッグで回転、Shift + ドラッグで移動、"}
-            {"Ctrl / ⌘ + ホイール（トラックパッドはピンチ）で拡大。"}
-            {"グラフを選ぶと、矢印キー、Shift + 矢印キー、＋ / − でも操作できます。"}
+            <span className="pointer-coarse:hidden">
+              {"ドラッグで回転、Shift + ドラッグで移動、"}
+              {"Ctrl / ⌘ + ホイール（トラックパッドはピンチ）で拡大。"}
+              {"グラフを選ぶと、矢印キー、Shift + 矢印キー、＋ / − でも操作できます。"}
+            </span>
+            <span className="hidden pointer-coarse:inline">
+              1本指で左右に回転、2本指で拡大と移動。
+            </span>
             {"手前ほど大きく濃く表示します。"}
             アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
             <span className="text-accent">塗りつぶし</span>は問題なし、
