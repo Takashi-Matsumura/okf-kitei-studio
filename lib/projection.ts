@@ -1,7 +1,15 @@
 import type { Point, Point3 } from "./layout";
 
 /** 視点。角度はラジアン。x・y は枠の中央からの表示位置のずれ */
-export type View = Point & { yaw: number; pitch: number; zoom: number };
+export type View = Point & {
+  yaw: number;
+  pitch: number;
+  zoom: number;
+  /** 枠の中央に置き、回転の軸にする位置 */
+  center: Point3;
+  /** center から最も遠い点までの距離。これを半径 1 とみなし、全体を枠に収める */
+  extent: number;
+};
 export type Projected = Point & {
   /** 手前ほど大きい（-1〜1） */
   depth: number;
@@ -9,7 +17,15 @@ export type Projected = Point & {
   r: number;
 };
 
-export const INITIAL_VIEW: View = { yaw: 0.5, pitch: 0.5, zoom: 1, x: 0, y: 0 };
+export const INITIAL_VIEW: View = {
+  yaw: 0.5,
+  pitch: 0.5,
+  zoom: 1,
+  x: 0,
+  y: 0,
+  center: { x: 0, y: 0, z: 0 },
+  extent: 1,
+};
 
 /** 視点から中心までの距離（球の半径を 1 とする） */
 const DISTANCE = 3.2;
@@ -43,6 +59,30 @@ export function zoomBy(v: View, factor: number, at: Point = { x: 0, y: 0 }): Vie
   return pan({ ...v, zoom }, (at.x - v.x) * (1 - f), (at.y - v.y) * (1 - f));
 }
 
+type Placement = Pick<View, "x" | "y" | "center" | "extent">;
+
+/** center を枠の中央に置いたときの表示位置。向きと拡大率は変えない */
+export function centerOn(center: Point3, points: Point3[]): Placement {
+  const extent = Math.max(
+    ...points.map((p) => Math.hypot(p.x - center.x, p.y - center.y, p.z - center.z)),
+  );
+  return { x: 0, y: 0, center, extent: extent > 0.01 ? extent : 1 };
+}
+/** from から to への途中（t = 0〜1）の表示位置 */
+export function between(from: Placement, to: Placement, t: number): Placement {
+  const mix = (a: number, b: number) => a + (b - a) * t;
+  return {
+    x: mix(from.x, to.x),
+    y: mix(from.y, to.y),
+    center: {
+      x: mix(from.center.x, to.center.x),
+      y: mix(from.center.y, to.center.y),
+      z: mix(from.center.z, to.center.z),
+    },
+    extent: mix(from.extent, to.extent),
+  };
+}
+
 /** 2本指の動き（枠の中央からの位置）に合わせて、拡大と移動を同時に行う */
 export function pinch(v: View, from: [Point, Point], to: [Point, Point]): View {
   const middle = ([a, b]: [Point, Point]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
@@ -57,12 +97,18 @@ export const nodeRadius = (count: number) =>
   clamp(76 / Math.sqrt(Math.max(count, 1)), 6, 12);
 
 export function project(
-  p: Point3,
+  point: Point3,
   view: View,
   width: number,
   height: number,
   radius: number,
 ): Projected {
+  const { center, extent } = view;
+  const p = {
+    x: (point.x - center.x) / extent,
+    y: (point.y - center.y) / extent,
+    z: (point.z - center.z) / extent,
+  };
   const x = p.x * Math.cos(view.yaw) + p.z * Math.sin(view.yaw);
   const back = p.z * Math.cos(view.yaw) - p.x * Math.sin(view.yaw);
   const y = p.y * Math.cos(view.pitch) - back * Math.sin(view.pitch);
