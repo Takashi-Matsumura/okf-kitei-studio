@@ -19,6 +19,14 @@ body {
   overflow-x: clip;
 }
 
+/* 固定したヘッダーや編集画面の保存欄に、移動先や入力中の行が隠れないようにする */
+html {
+  scroll-padding-top: 4.5rem;
+}
+html:has(.editor-bar) {
+  scroll-padding-bottom: 6rem;
+}
+
 body {
   background: var(--color-paper);
   color: var(--color-ink);

@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <header className="flex h-14 items-center justify-between border-b border-rule px-4 sm:px-8">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-paper px-4 sm:px-8">
           <Link href="/" className="font-semibold">
             OKFビューア
           </Link>

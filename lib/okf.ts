@@ -281,6 +281,17 @@ export function resolveTarget(
   return exists ? { kind: "file", path: p } : { kind: "missing", path: p };
 }
 
+/** 文書 file に書かれたリンクの解決。条番号で書かれたものも、見出しの id（目印）に合わせる */
+export function linkResolver(bundle: Bundle, file: string) {
+  const files = new Set(bundle.files);
+  const ids = new Set(bundle.concepts.map((c) => c.id));
+  return (value: string): Target => {
+    const t = resolveTarget(value, file, files, ids);
+    const article = t.kind === "concept" && findArticle(bundle.articles[t.id], t.fragment);
+    return article ? { ...t, fragment: article.id } : t;
+  };
+}
+
 function scanBody(body: string) {
   const links: { url: string; text: string }[] = [];
   const articles: Article[] = [];
@@ -338,9 +349,14 @@ function walk(root: string, dir = ""): string[] {
     .sort();
 }
 
-export function loadBundleFrom(root: string): Bundle {
+/** drafts を渡すと、そのファイルだけ保存前の内容に置き換えて読む */
+export function loadBundleFrom(
+  root: string,
+  drafts: ReadonlyMap<string, string> = new Map(),
+): Bundle {
   const files = walk(root);
-  const read = (f: string) => fs.readFileSync(path.join(root, f), "utf8");
+  const read = (f: string) =>
+    drafts.get(f) ?? fs.readFileSync(path.join(root, f), "utf8");
   const concepts: Concept[] = [];
   const warnings: string[] = [];
 

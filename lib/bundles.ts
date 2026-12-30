@@ -18,6 +18,21 @@ export const loadBundle = cache((name: string) =>
   listBundles().includes(name) ? loadBundleFrom(path.join(ROOT, name)) : null,
 );
 
+/**
+ * ログインの仕組みがないため、編集できるのは開発サーバだけにする。
+ * 画面だけでなく、保存処理でも必ず確かめる。
+ */
+export const EDITABLE = process.env.NODE_ENV === "development";
+
+/** bundle と id は利用者から届く値なので、読み込んだ概念と一致した場合だけパスにする */
+export function conceptSource(name: string, id: string) {
+  const root = path.join(ROOT, name);
+  const concept = loadBundle(name)?.concepts.find((c) => c.id === id);
+  if (!concept) return null;
+  const file = path.join(root, concept.file);
+  return { root, file, concept, raw: fs.readFileSync(file, "utf8") };
+}
+
 const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;
 /** `-` を挟み、バンドル内の概念の URL と衝突しないようにする */
@@ -26,3 +41,5 @@ export const impactHref = (name: string, id?: string) =>
   `${bundleHref(name)}/-/impact${id ? `/${encodePath(id)}` : ""}`;
 export const conceptHref = (name: string, id: string) =>
   `${bundleHref(name)}/${encodePath(id)}`;
+export const editHref = (name: string, id: string) =>
+  `${bundleHref(name)}/-/edit/${encodePath(id)}`;
