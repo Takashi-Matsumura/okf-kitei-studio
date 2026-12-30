@@ -10,9 +10,6 @@ import { requestTime } from "@/lib/now";
 import { freshness } from "@/lib/okf";
 import { reviewItems } from "@/lib/review";
 
-const WIDTH = 640;
-const HEIGHT = 520;
-
 export function generateStaticParams() {
   const names = listBundles();
   return (names.length ? names : ["__placeholder__"]).map((bundle) => ({ bundle }));
@@ -46,8 +43,6 @@ async function BundleView({ params }: Pick<PageProps<"/[bundle]">, "params">) {
   const positions = layoutGraph(
     bundle.concepts.map((c) => c.id),
     bundle.edges,
-    WIDTH,
-    HEIGHT,
   );
   const items = bundle.concepts.map((c) => ({
     id: c.id,
@@ -58,7 +53,7 @@ async function BundleView({ params }: Pick<PageProps<"/[bundle]">, "params">) {
     tags: c.tags,
     trust: c.trust,
     attention: attentionReasons(c.status, c.trust, freshness(c.staleAfter, now)),
-    ...positions[c.id],
+    position: positions[c.id],
   }));
 
   return (
@@ -94,7 +89,7 @@ async function BundleView({ params }: Pick<PageProps<"/[bundle]">, "params">) {
           </ul>
         </details>
       )}
-      <Explorer items={items} edges={bundle.edges} width={WIDTH} height={HEIGHT} />
+      <Explorer items={items} edges={bundle.edges} />
     </>
   );
 }
