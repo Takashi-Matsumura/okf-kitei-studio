@@ -2,45 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Graph, type Item } from "@/components/graph";
 import { TypeIcon } from "@/components/type-icon";
 import { TRUST_LABEL } from "@/lib/labels";
-import type { Edge, Trust } from "@/lib/okf";
-
-type Item = {
-  id: string;
-  href: string;
-  title: string;
-  type: string;
-  description?: string;
-  tags: string[];
-  trust: Trust;
-  attention: string[];
-  x: number;
-  y: number;
-};
-
-/** 全角を 2 として数え、グラフの枠に収まる長さに省略する */
-function shorten(s: string, max = 26) {
-  let width = 0;
-  let out = "";
-  for (const ch of s) {
-    width += /[\u0000-\u024f]/.test(ch) ? 1 : 2;
-    if (width > max) return `${out}…`;
-    out += ch;
-  }
-  return out;
-}
+import type { Edge } from "@/lib/okf";
 
 export function Explorer({
   items,
   edges,
-  width,
-  height,
 }: {
   items: Item[];
   edges: Edge[];
-  width: number;
-  height: number;
 }) {
   const [query, setQuery] = useState("");
   // 空なら種類で絞り込まない
@@ -60,26 +32,6 @@ export function Explorer({
   const allTypes = [...new Set(items.map((i) => i.type))].sort();
   const toggleType = (t: string) =>
     setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
-  const shown = new Map(visible.map((i) => [i.id, i]));
-  const links = edges.filter((e) => shown.has(e.from) && shown.has(e.to));
-  const focus = active ? shown.get(active) : undefined;
-  const near = new Set(
-    focus &&
-      links.flatMap((e) =>
-        e.from === focus.id || e.to === focus.id ? [e.from, e.to] : [],
-      ),
-  );
-  if (focus) near.add(focus.id);
-
-  // 線が多く出る側を避けてラベルを置き、矢印の先端を隠さない
-  const labelY = (i: Item) => {
-    const lean = links.reduce((sum, e) => {
-      const other = e.from === i.id ? e.to : e.to === i.id ? e.from : null;
-      return other ? sum + Math.sign(shown.get(other)!.y - i.y) : sum;
-    }, 0);
-    return lean > 0 ? i.y - 19 : i.y + 28;
-  };
-
   const hover = (id: string) => ({
     onMouseEnter: () => setActive(id),
     onMouseLeave: () => setActive(null),
@@ -166,110 +118,13 @@ export function Explorer({
             ))}
           </ul>
 
-          <figure className="min-w-0 self-start lg:sticky lg:top-4">
-            <div className="overflow-x-auto rounded-[var(--radius)] border border-rule">
-              <svg
-                viewBox={`0 0 ${width} ${height}`}
-                className="block w-full min-w-[34rem]"
-                role="group"
-                aria-label="概念間のリンクのグラフ"
-              >
-                <defs>
-                  <marker
-                    id="arrow"
-                    viewBox="0 0 8 8"
-                    refX="8"
-                    refY="4"
-                    markerWidth="6"
-                    markerHeight="6"
-                    markerUnits="userSpaceOnUse"
-                    orient="auto"
-                  >
-                    <path d="M0 0L8 4L0 8Z" fill="context-stroke" />
-                  </marker>
-                </defs>
-                {links.map((e) => {
-                  const a = shown.get(e.from)!;
-                  const b = shown.get(e.to)!;
-                  const d = Math.max(Math.hypot(b.x - a.x, b.y - a.y), 1);
-                  const ux = (b.x - a.x) / d;
-                  const uy = (b.y - a.y) / d;
-                  const on = focus && (e.from === focus.id || e.to === focus.id);
-                  return (
-                    <line
-                      key={`${e.from} ${e.to}`}
-                      x1={a.x + ux * 13}
-                      y1={a.y + uy * 13}
-                      x2={b.x - ux * 14}
-                      y2={b.y - uy * 14}
-                      stroke={on ? "var(--color-accent)" : "var(--color-control)"}
-                      strokeWidth={on ? 2 : 1}
-                      opacity={focus && !on ? 0.2 : 1}
-                      markerEnd="url(#arrow)"
-                    />
-                  );
-                })}
-                {visible.map((i) => (
-                  <Link
-                    key={i.id}
-                    href={i.href}
-                    aria-label={`${i.title}（${i.type}）`}
-                    {...hover(i.id)}
-                    style={{ opacity: focus && !near.has(i.id) ? 0.3 : 1 }}
-                  >
-                    <circle cx={i.x} cy={i.y} r={20} fill="transparent" />
-                    <circle
-                      cx={i.x}
-                      cy={i.y}
-                      r={12}
-                      fill={
-                        i.attention.length ? "var(--color-paper)" : "var(--color-accent)"
-                      }
-                      stroke={
-                        i.attention.length ? "var(--color-attention)" : "var(--color-accent)"
-                      }
-                      strokeWidth={2}
-                    />
-                    <g
-                      transform={`translate(${i.x - 7.5} ${i.y - 7.5}) scale(0.625)`}
-                      color={
-                        i.attention.length ? "var(--color-attention)" : "var(--color-paper)"
-                      }
-                    >
-                      <TypeIcon type={i.type} allTypes={allTypes} />
-                    </g>
-                    <text
-                      x={i.x}
-                      y={labelY(i)}
-                      textAnchor="middle"
-                      fontSize={12}
-                      fill="var(--color-ink)"
-                      stroke="var(--color-paper)"
-                      strokeWidth={4}
-                      paintOrder="stroke"
-                    >
-                      {shorten(i.title)}
-                    </text>
-                  </Link>
-                ))}
-              </svg>
-            </div>
-            <figcaption className="mt-3 min-h-16 text-sm text-muted">
-              {focus ? (
-                <>
-                  <span className="font-medium text-ink">{focus.title}</span>（
-                  {focus.type}）{focus.description && ` ${focus.description}`}
-                </>
-              ) : (
-                <>
-                  アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
-                  <span className="text-accent">塗りつぶし</span>は問題なし、
-                  <span className="text-attention">白抜き</span>
-                  は注意が必要。項目に重ねると関係だけを強調します。
-                </>
-              )}
-            </figcaption>
-          </figure>
+          <Graph
+            items={visible}
+            edges={edges}
+            allTypes={allTypes}
+            active={active}
+            hover={hover}
+          />
         </div>
       )}
     </>
