@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
 import { layoutGraph, type Point3 } from "./layout.ts";
 import { type Edge, loadBundleFrom } from "./okf.ts";
-import { INITIAL_VIEW, nodeRadius, pan, project, rotate, zoomBy } from "./projection.ts";
+import { INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
 
 const WIDTH = 640;
 const HEIGHT = 520;
@@ -104,4 +104,17 @@ test("拡大しても、指した位置に見えている点は動かない", ()
   const pointer = { x: before.x - WIDTH / 2, y: before.y - HEIGHT / 2 };
   const after = at(zoomBy(view, 2, pointer));
   assert.ok(Math.hypot(after.x - before.x, after.y - before.y) < 0.1);
+});
+
+test("2本指で広げると拡大し、そのまま動かすと移動する", () => {
+  const a = { x: -50, y: 0 };
+  const b = { x: 50, y: 0 };
+  const shift = (p: typeof a) => ({ x: p.x + 30, y: p.y - 20 });
+  assert.deepEqual(pinch(INITIAL_VIEW, [a, b], [shift(a), shift(b)]), {
+    ...INITIAL_VIEW,
+    x: 30,
+    y: -20,
+  });
+  const wide = pinch(INITIAL_VIEW, [a, b], [{ x: -100, y: 0 }, { x: 100, y: 0 }]);
+  assert.deepEqual(wide, { ...INITIAL_VIEW, zoom: 2 });
 });

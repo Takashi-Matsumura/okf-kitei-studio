@@ -43,6 +43,15 @@ export function zoomBy(v: View, factor: number, at: Point = { x: 0, y: 0 }): Vie
   return pan({ ...v, zoom }, (at.x - v.x) * (1 - f), (at.y - v.y) * (1 - f));
 }
 
+/** 2本指の動き（枠の中央からの位置）に合わせて、拡大と移動を同時に行う */
+export function pinch(v: View, from: [Point, Point], to: [Point, Point]): View {
+  const middle = ([a, b]: [Point, Point]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const span = ([a, b]: [Point, Point]) => Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1);
+  const m0 = middle(from);
+  const m1 = middle(to);
+  return zoomBy(pan(v, m1.x - m0.x, m1.y - m0.y), span(to) / span(from), m1);
+}
+
 /** 点の基本の半径。文書が多いほど小さくする */
 export const nodeRadius = (count: number) =>
   clamp(76 / Math.sqrt(Math.max(count, 1)), 6, 12);
