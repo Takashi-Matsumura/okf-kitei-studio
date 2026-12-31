@@ -429,33 +429,146 @@ export function Graph({
           </svg>
         </button>
       </div>
-      <figcaption className="mt-3 min-h-16 text-sm text-muted">
-        {focus ? (
-          <>
-            <span className="font-medium text-ink">{focus.title}</span>（{focus.type}）
-            {focus.description && ` ${focus.description}`}
-          </>
-        ) : (
-          <>
-            <span className="pointer-coarse:hidden">
-              {"クリックで左側に内容を表示。ドラッグで回転、Shift + ドラッグで移動、"}
-              {"Ctrl / ⌘ + ホイール（トラックパッドはピンチ）で拡大。"}
-              {"グラフを選ぶと、矢印キー、Shift + 矢印キー、＋ / − でも操作できます。"}
-              {"⌘ / Ctrl + クリックで、別タブで開いてその文書を中央に置きます。"}
-            </span>
-            <span className="hidden pointer-coarse:inline">
-              点を選ぶと内容を表示。1本指で左右に回転、2本指で拡大と移動。
-            </span>
-            {"手前ほど大きく濃く表示します。"}
-            アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
-            <span className="text-accent">塗りつぶし</span>は問題なし、
-            <span className="text-attention">白抜き</span>
-            は注意が必要。項目に重ねると関係だけを強調します。
-            {hiddenCount > 0 &&
-              `重なる名前を${hiddenCount}件省いています（回転・拡大するか、点に重ねると表示）。`}
-          </>
-        )}
+      <figcaption className="mt-3 text-sm text-muted">
+        <Legend />
+        {/* 点に重ねても下の「操作方法」が動かないよう、2行分を空けておく */}
+        <p className="mt-2 min-h-10">
+          {focus ? (
+            <>
+              <span className="font-medium text-ink">{focus.title}</span>（{focus.type}）
+              {focus.description && ` ${focus.description}`}
+            </>
+          ) : (
+            <>
+              <span className="pointer-coarse:hidden">
+                点をクリックすると内容を表示、ドラッグで回転します。
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                点を選ぶと内容を表示、1本指で左右に回転します。
+              </span>
+              {hiddenCount > 0 &&
+                `重なる名前を${hiddenCount}件省いています（回転・拡大するか、点に重ねると表示）。`}
+            </>
+          )}
+        </p>
+        <Help />
       </figcaption>
     </figure>
+  );
+}
+
+/** 点と矢印の見分け方。グラフと同じ形で示す */
+function Legend() {
+  return (
+    <ul className="flex flex-wrap gap-x-5 gap-y-1">
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+          <circle cx={8} cy={8} r={7} fill="var(--color-accent)" />
+        </svg>
+        <span>
+          <span className="sr-only">塗りつぶし: </span>問題なし
+        </span>
+      </li>
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true">
+          <circle
+            cx={8}
+            cy={8}
+            r={6}
+            fill="var(--color-paper)"
+            stroke="var(--color-attention)"
+            strokeWidth={2}
+          />
+        </svg>
+        <span>
+          <span className="sr-only">白抜き: </span>注意が必要
+        </span>
+      </li>
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 24 16" className="h-4 w-6" aria-hidden="true">
+          <path d="M1 8h15" stroke="var(--color-control)" strokeWidth={2} />
+          <path d="M15 3.5L23 8l-8 4.5z" fill="var(--color-control)" />
+        </svg>
+        <span>
+          <span className="sr-only">矢印: </span>参照の向き
+        </span>
+      </li>
+    </ul>
+  );
+}
+
+const MOUSE_HELP = [
+  ["内容を表示", "クリック", "Enter"],
+  ["関係を強調", "点に重ねる", "Tab で点を選ぶ"],
+  ["回転", "ドラッグ", "矢印キー"],
+  ["移動", "Shift + ドラッグ", "Shift + 矢印キー"],
+  ["拡大・縮小", "⌘ / Ctrl + ホイール、ピンチ", "＋ / −"],
+  ["視点を戻す", "右上のボタン", "0"],
+  ["別タブで開き、中央に置く", "⌘ / Ctrl + クリック", "—"],
+];
+const TOUCH_HELP = [
+  ["内容を表示", "点を選ぶ"],
+  ["回転", "1本指で左右に動かす"],
+  ["拡大・移動", "2本指で動かす"],
+  ["視点を戻す", "右上のボタン"],
+];
+
+/** 必要なときだけ開く操作の一覧 */
+function Help() {
+  return (
+    <details className="mt-1">
+      <summary className="w-fit cursor-pointer text-accent">操作方法</summary>
+      <HelpTable
+        className="pointer-coarse:hidden"
+        head={["操作", "マウス・トラックパッド", "キーボード"]}
+        rows={MOUSE_HELP}
+      />
+      <HelpTable
+        className="hidden pointer-coarse:table"
+        head={["操作", "指の動き"]}
+        rows={TOUCH_HELP}
+      />
+      <p className="mt-2">
+        キーボードでは、先に Tab でグラフを選びます。手前の点ほど大きく濃く、点の中のアイコンは文書の種類を表します。
+      </p>
+    </details>
+  );
+}
+
+function HelpTable({
+  className,
+  head,
+  rows,
+}: {
+  className: string;
+  head: string[];
+  rows: string[][];
+}) {
+  return (
+    <table className={`mt-2 w-full text-left ${className}`}>
+      <thead>
+        <tr className="border-b border-rule">
+          {head.map((h) => (
+            <th key={h} scope="col" className="py-1.5 pr-3 font-normal">
+              {h}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(([action, ...ways]) => (
+          <tr key={action} className="border-b border-rule">
+            <th scope="row" className="py-1.5 pr-3 font-medium text-ink">
+              {action}
+            </th>
+            {ways.map((w, i) => (
+              <td key={i} className="py-1.5 pr-3">
+                {w}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

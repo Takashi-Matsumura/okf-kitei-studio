@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ConceptBody } from "@/components/concept-body";
-import { conceptHref, conceptSource, EDITABLE, studioHref } from "@/lib/bundles";
+import { conceptSource, docHref, EDITABLE, type Screen } from "@/lib/bundles";
 import { applyEdit, type Draft, fingerprint } from "@/lib/edit";
 import { linkResolver, loadBundleFrom } from "@/lib/okf";
 
@@ -20,11 +20,13 @@ export async function submitEdit(
   name: string,
   id: string,
   opened: string,
-  from: "page" | "studio",
+  from: Screen,
   _: EditState,
   form: FormData,
 ): Promise<EditState> {
   if (!EDITABLE) return { error: "編集は開発サーバでだけ使えます。" };
+  // 移動先は決まった2通りだけにする
+  const screen: Screen = from === "full" ? "full" : "studio";
   const source = conceptSource(name, id);
   if (!source) return { error: "文書が見つかりません。移動または削除された可能性があります。" };
   const { root, file, concept, raw } = source;
@@ -68,9 +70,7 @@ export async function submitEdit(
         <ConceptBody
           body={draft.body}
           resolve={linkResolver(after, concept.file)}
-          hrefFor={(to) =>
-            from === "studio" ? studioHref(name, "doc", to) : conceptHref(name, to)
-          }
+          hrefFor={(to) => docHref(screen, name, to)}
         />
       ),
     };
@@ -84,5 +84,5 @@ export async function submitEdit(
     // 参照元の文書や一覧の表示も変わる
     revalidatePath("/", "layout");
   }
-  redirect(from === "studio" ? studioHref(name, "doc", id) : conceptHref(name, id));
+  redirect(docHref(screen, name, id));
 }

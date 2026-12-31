@@ -14,7 +14,7 @@ export default function Home() {
                 {bundle.title}
               </Link>
               {bundle.description && (
-                <p className="mt-1 max-w-3xl text-muted">{bundle.description}</p>
+                <p className="mt-1 text-muted">{bundle.description}</p>
               )}
               <p className="mt-2 text-sm text-muted">
                 概念 {bundle.concepts.length}件・リンク {bundle.edges.length}本

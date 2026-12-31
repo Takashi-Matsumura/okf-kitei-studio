@@ -28,6 +28,7 @@ export function ConceptDetail({
   now,
   hrefFor,
   heading: Title,
+  back,
   action,
 }: {
   name: string;
@@ -37,6 +38,8 @@ export function ConceptDetail({
   /** ほかの文書へのリンク先 */
   hrefFor: (id: string) => string;
   heading: "h1" | "h2";
+  /** 題名の左に置くボタン */
+  back?: React.ReactNode;
   /** 題名の右に置くボタン */
   action?: React.ReactNode;
 }) {
@@ -52,13 +55,16 @@ export function ConceptDetail({
     // 置かれた場所の幅に合わせて、項目を右か下に置く
     <div className="@container">
       <div className="flex items-start justify-between gap-4">
-        <Title className="min-w-0 text-2xl font-semibold wrap-anywhere">{c.title}</Title>
+        <div className="flex min-w-0 items-start gap-3">
+          {back}
+          <Title className="min-w-0 text-2xl font-semibold wrap-anywhere">{c.title}</Title>
+        </div>
         {action}
       </div>
       <p className="mt-1 text-sm text-muted">
         {c.type}・<code>{c.file}</code>
       </p>
-      {c.description && <p className="mt-3 max-w-3xl">{c.description}</p>}
+      {c.description && <p className="mt-3">{c.description}</p>}
       {attention.length > 0 && (
         <p className="mt-4 rounded-[var(--radius)] border border-attention px-4 py-3 text-attention">
           ⚠ 利用前に確認してください: {attention.join("・")}

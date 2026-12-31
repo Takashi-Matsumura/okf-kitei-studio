@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ConceptDetail } from "@/components/concept-detail";
 import { EditPane } from "@/components/edit-pane";
 import { Explorer } from "@/components/explorer";
+import { Icon, IconLink } from "@/components/icon";
 import {
   conceptHref,
   EDITABLE,
@@ -62,9 +63,8 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
   const view: StudioView =
     query.view === "doc" || (query.view === "edit" && EDITABLE) ? query.view : "list";
   const tabs = [
-    { view: "list" as const, label: "一覧" },
-    { view: "doc" as const, label: "ビューア" },
-    ...(EDITABLE ? [{ view: "edit" as const, label: "エディタ" }] : []),
+    { view: "list" as const, label: "一覧", icon: "list" as const },
+    { view: "doc" as const, label: "ビューア", icon: "view" as const },
   ].map((t) => ({ ...t, href: studioHref(name, t.view, concept?.id) }));
 
   const now = await requestTime();
@@ -90,27 +90,39 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
     position: positions[c.id],
   }));
 
+  // 移動先から戻ったときに同じ文書を開けるよう、表示中の文書を渡す
+  const from = concept && view !== "list" ? `?doc=${encodeURIComponent(concept.id)}` : "";
+
   return (
     <>
-      <h1 className="text-2xl font-semibold">{bundle.title}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <h1 className="min-w-0 text-2xl font-semibold wrap-anywhere">{bundle.title}</h1>
+        <nav aria-label="規程集のメニュー" className="flex flex-wrap gap-2">
+          <Link
+            className="chip inline-flex items-center gap-1.5"
+            href={`${reviewHref(name)}${from}`}
+          >
+            <Icon name="calendar" />
+            見直し期限の一覧
+            {overdue > 0 && (
+              <span className="text-attention">⚠ 期限切れ {overdue}件</span>
+            )}
+          </Link>
+          <Link
+            className="chip inline-flex items-center gap-1.5"
+            href={`${impactHref(name)}${from}`}
+          >
+            <Icon name="impact" />
+            変更の影響範囲
+          </Link>
+        </nav>
+      </div>
       {bundle.description && (
-        <p className="mt-2 max-w-3xl text-muted">{bundle.description}</p>
+        <p className="mt-2 text-muted">{bundle.description}</p>
       )}
-      <p className="mt-2 text-sm text-muted">
-        OKF {bundle.okfVersion ?? "バージョン未記載"}
-        {bundle.license && `・ライセンス ${bundle.license}`}
-      </p>
-      <p className="mt-4">
-        <Link className="link" href={reviewHref(name)}>
-          見直し期限の一覧
-        </Link>
-        {overdue > 0 && (
-          <span className="ml-3 text-sm text-attention">⚠ 期限切れ {overdue}件</span>
-        )}
-        <Link className="link ml-6" href={impactHref(name)}>
-          変更の影響範囲
-        </Link>
-      </p>
+      {bundle.license && (
+        <p className="mt-2 text-sm text-muted">ライセンス {bundle.license}</p>
+      )}
       {bundle.warnings.length > 0 && (
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer text-attention">
@@ -138,7 +150,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
             <p className="mt-1 text-sm text-muted">
               <code>{concept.file}</code>
             </p>
-            <EditPane name={name} bundle={bundle} id={concept.id} from="studio" />
+            <EditPane name={name} bundle={bundle} id={concept.id} screen="studio" />
           </>
         ) : view === "doc" ? (
           <ConceptDetail
@@ -149,9 +161,21 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
             hrefFor={(id) => studioHref(name, "doc", id)}
             heading="h2"
             action={
-              <Link className="link shrink-0 pt-1 text-sm" href={conceptHref(name, concept.id)}>
-                全画面で開く
-              </Link>
+              <div className="flex shrink-0 gap-2">
+                <IconLink
+                  icon="expand"
+                  label="全画面で開く"
+                  href={conceptHref(name, concept.id)}
+                />
+                {EDITABLE && (
+                  <IconLink
+                    icon="edit"
+                    label="編集する"
+                    href={studioHref(name, "edit", concept.id)}
+                    scroll={false}
+                  />
+                )}
+              </div>
             }
           />
         ) : null}

@@ -67,10 +67,26 @@ body {
 .chip:hover {
   background: var(--color-surface);
 }
-.chip:is([aria-pressed="true"], [aria-current]) {
+.chip[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-paper);
+}
+
+/* 画面の切り替え。絞り込みのボタン（.chip）と見分けられるよう、下線で示す */
+.tab {
+  margin-bottom: -1px;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 3px solid transparent;
+  color: var(--color-muted);
+  font-weight: 600;
+}
+.tab:hover {
+  color: var(--color-ink);
+}
+.tab[aria-current] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 /* Markdown 本文 */

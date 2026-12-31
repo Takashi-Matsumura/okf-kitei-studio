@@ -47,5 +47,15 @@ export const studioHref = (name: string, view: StudioView, id?: string) => {
   const query = new URLSearchParams({ view, ...(id && { doc: id }) });
   return `${bundleHref(name)}?${query}`;
 };
-export const editHref = (name: string, id: string) =>
-  `${bundleHref(name)}/-/edit/${encodePath(id)}`;
+/** 文書を表示する画面。studio: 左右に分けた画面の左側 / full: 全画面 */
+export type Screen = "studio" | "full";
+/** 文書の表示や編集を、いまの画面のまま開く */
+export const docHref = (
+  screen: Screen,
+  name: string,
+  id: string,
+  view: "doc" | "edit" = "doc",
+) =>
+  screen === "studio"
+    ? studioHref(name, view, id)
+    : `${conceptHref(name, id)}${view === "edit" ? "?view=edit" : ""}`;
