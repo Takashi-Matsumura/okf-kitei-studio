@@ -16,7 +16,24 @@ export type Draft = {
 };
 
 const lf = (s: string) => s.replace(/\r\n?/g, "\n");
-const trimLines = (s: string) => s.replace(/^\n+|\n+$/g, "");
+/** 末尾の改行を取り除く。/\n+$/ は、改行が続く長い入力で極端に遅くなるので使わない */
+function trimEndLines(s: string) {
+  let end = s.length;
+  while (s[end - 1] === "\n") end--;
+  return s.slice(0, end);
+}
+const trimLines = (s: string) => trimEndLines(s.replace(/^\n+/, ""));
+
+/** 1回の編集で受け付ける文字数 */
+const LIMITS: Record<keyof Draft, [label: string, max: number]> = {
+  title: ["題名", 200],
+  type: ["種類", 200],
+  description: ["説明", 2_000],
+  status: ["状態", 200],
+  staleAfter: ["再確認の期限", 200],
+  tags: ["タグ", 2_000],
+  body: ["本文", 200_000],
+};
 
 /** 編集を始めたときの内容と、保存するときの内容が同じかを確かめる値 */
 export const fingerprint = (raw: string) =>
@@ -54,7 +71,7 @@ function replaceFields(yaml: string, fields: Map<string, string | undefined>) {
   let out = yaml;
   for (const e of edits.reverse()) out = out.slice(0, e.from) + e.text + out.slice(e.to);
   const added = [...rest.values()].filter((v) => v !== undefined);
-  return [out.replace(/\n+$/, ""), ...added].join("\n");
+  return [trimEndLines(out), ...added].join("\n");
 }
 
 const line = (key: string, value: unknown) =>
@@ -88,13 +105,19 @@ export function applyEdit(
   const draft = Object.fromEntries(
     Object.entries(input).map(([k, v]) => [k, k === "body" ? trimLines(lf(v)) : lf(v).trim()]),
   ) as Draft;
+  for (const key of Object.keys(LIMITS) as (keyof Draft)[]) {
+    const [label, max] = LIMITS[key];
+    if (draft[key] !== old[key] && draft[key].length > max) {
+      return fail(`${label}は${max.toLocaleString("ja-JP")}文字以内で入力してください。`);
+    }
+  }
   if (!draft.type) return fail("種類を入力してください。");
   if (!draft.title) return fail("題名を入力してください。");
   if (draft.staleAfter && parseTimestamp(draft.staleAfter) === undefined) {
     return fail("再確認の期限は、2027-04-01 のような実在する日付で入力してください。");
   }
-  if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(editor.name)) {
-    return fail("編集者の名前は、空白や記号（. _ - 以外）を使わずに入力してください。");
+  if (editor.name.length > 100 || !/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(editor.name)) {
+    return fail("編集者の名前は、空白や記号（. _ - 以外）を使わずに、100文字以内で入力してください。");
   }
   if (isDeepStrictEqual(draft, old)) return { ok: true, raw: original, changed: false };
 

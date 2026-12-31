@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/page-title";
 import { ReviewList } from "@/components/review-list";
 import { bundleHref, conceptHref, listBundles, loadBundle } from "@/lib/bundles";
 import { requestTime } from "@/lib/now";
+import { decodeParam } from "@/lib/request";
 import { reviewItems, SOON_DAYS } from "@/lib/review";
 
 type Props = PageProps<"/[bundle]/-/review">;
@@ -26,7 +27,7 @@ export default function Page({ params, searchParams }: Props) {
 }
 
 async function Review({ params, searchParams }: Props) {
-  const name = decodeURIComponent((await params).bundle);
+  const name = decodeParam((await params).bundle);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
 

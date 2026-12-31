@@ -15,6 +15,7 @@ import {
   studioHref,
 } from "@/lib/bundles";
 import { requestTime } from "@/lib/now";
+import { decodeParam } from "@/lib/request";
 
 type Params = PageProps<"/[bundle]/[...id]">["params"];
 
@@ -27,8 +28,8 @@ export function generateStaticParams() {
 
 async function find(params: Params) {
   const { bundle: rawName, id: segments } = await params;
-  const name = decodeURIComponent(rawName);
-  const id = segments.map(decodeURIComponent).join("/");
+  const name = decodeParam(rawName);
+  const id = segments.map(decodeParam).join("/");
   const bundle = loadBundle(name);
   const concept = bundle?.concepts.find((c) => c.id === id);
   return bundle && concept ? { name, bundle, concept } : null;
