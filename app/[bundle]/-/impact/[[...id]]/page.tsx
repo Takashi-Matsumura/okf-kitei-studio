@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageTitle } from "@/components/page-title";
 import {
   bundleHref,
   conceptHref,
@@ -37,7 +38,9 @@ async function ImpactView({ params, searchParams }: Props) {
   const name = decodeURIComponent(rawName);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
-  if (segments.length === 0) return <Ranking name={name} bundle={bundle} />;
+  if (segments.length === 0) {
+    return <Ranking name={name} bundle={bundle} doc={(await searchParams).doc} />;
+  }
 
   const id = segments.map(decodeURIComponent).join("/");
   const target = bundle.concepts.find((c) => c.id === id);
@@ -62,9 +65,9 @@ async function ImpactView({ params, searchParams }: Props) {
           変更の影響範囲
         </Link>
       </nav>
-      <h1 className="mt-3 text-2xl font-semibold wrap-anywhere">
+      <PageTitle name={name} bundle={bundle} doc={id}>
         「{target.title}」{article && `の${article.heading}`}を変更すると
-      </h1>
+      </PageTitle>
       <p className="mt-2 text-muted">
         <Link className="link" href={conceptHref(name, id)}>
           {target.title}
@@ -255,7 +258,15 @@ function Row({
   );
 }
 
-function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
+function Ranking({
+  name,
+  bundle,
+  doc,
+}: {
+  name: string;
+  bundle: Bundle;
+  doc?: string | string[];
+}) {
   const impact = createImpact(bundle);
   const rows = bundle.concepts
     .filter((c) => c.status !== "deprecated")
@@ -268,7 +279,9 @@ function Ranking({ name, bundle }: { name: string; bundle: Bundle }) {
           {bundle.title}
         </Link>
       </nav>
-      <h1 className="mt-3 text-2xl font-semibold">変更の影響範囲</h1>
+      <PageTitle name={name} bundle={bundle} doc={doc}>
+        変更の影響範囲
+      </PageTitle>
       <p className="mt-2 text-muted">
         参照の多い順です。選ぶと、変更したときに確認が必要な箇所を表示します。
       </p>

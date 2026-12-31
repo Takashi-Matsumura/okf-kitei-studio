@@ -3,13 +3,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConceptDetail } from "@/components/concept-detail";
+import { EditPane } from "@/components/edit-pane";
+import { IconLink } from "@/components/icon";
 import {
   bundleHref,
   conceptHref,
+  docHref,
   EDITABLE,
-  editHref,
   listBundles,
   loadBundle,
+  studioHref,
 } from "@/lib/bundles";
 import { requestTime } from "@/lib/now";
 
@@ -37,18 +40,22 @@ export async function generateMetadata({
   return { title: (await find(params))?.concept.title };
 }
 
-export default function Page({ params }: PageProps<"/[bundle]/[...id]">) {
+export default function Page({ params, searchParams }: PageProps<"/[bundle]/[...id]">) {
   return (
     <Suspense fallback={<p className="text-muted">概念を読み込んでいます…</p>}>
-      <ConceptView params={params} />
+      <ConceptView params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ConceptView({ params }: { params: Params }) {
+async function ConceptView({ params, searchParams }: PageProps<"/[bundle]/[...id]">) {
   const found = await find(params);
   if (!found) notFound();
   const { name, bundle, concept } = found;
+  const editing = EDITABLE && (await searchParams).view === "edit";
+  const back = (
+    <IconLink icon="back" label="二分割の画面に戻る" href={studioHref(name, "doc", concept.id)} />
+  );
 
   return (
     <>
@@ -57,21 +64,37 @@ async function ConceptView({ params }: { params: Params }) {
           {bundle.title}
         </Link>
       </nav>
-      <ConceptDetail
-        name={name}
-        bundle={bundle}
-        concept={concept}
-        now={await requestTime()}
-        hrefFor={(id) => conceptHref(name, id)}
-        heading="h1"
-        action={
-          EDITABLE && (
-            <Link className="chip flex shrink-0 items-center" href={editHref(name, concept.id)}>
-              編集する
-            </Link>
-          )
-        }
-      />
+      {editing ? (
+        <>
+          <div className="flex items-start gap-3">
+            {back}
+            <h1 className="min-w-0 text-2xl font-semibold wrap-anywhere">{concept.title}</h1>
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            <code>{concept.file}</code>
+          </p>
+          <EditPane name={name} bundle={bundle} id={concept.id} screen="full" />
+        </>
+      ) : (
+        <ConceptDetail
+          name={name}
+          bundle={bundle}
+          concept={concept}
+          now={await requestTime()}
+          hrefFor={(id) => conceptHref(name, id)}
+          heading="h1"
+          back={back}
+          action={
+            EDITABLE && (
+              <IconLink
+                icon="edit"
+                label="編集する"
+                href={docHref("full", name, concept.id, "edit")}
+              />
+            )
+          }
+        />
+      )}
     </>
   );
 }

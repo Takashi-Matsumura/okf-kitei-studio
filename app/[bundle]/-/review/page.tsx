@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { PageTitle } from "@/components/page-title";
 import { ReviewList } from "@/components/review-list";
 import { bundleHref, conceptHref, listBundles, loadBundle } from "@/lib/bundles";
 import { requestTime } from "@/lib/now";
@@ -16,15 +17,15 @@ export function generateStaticParams() {
   return (names.length ? names : ["__placeholder__"]).map((bundle) => ({ bundle }));
 }
 
-export default function Page({ params }: Props) {
+export default function Page({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<p className="text-muted">期限を確認しています…</p>}>
-      <Review params={params} />
+      <Review params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Review({ params }: Pick<Props, "params">) {
+async function Review({ params, searchParams }: Props) {
   const name = decodeURIComponent((await params).bundle);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
@@ -47,7 +48,9 @@ async function Review({ params }: Pick<Props, "params">) {
           {bundle.title}
         </Link>
       </nav>
-      <h1 className="mt-3 text-2xl font-semibold">見直し期限の一覧</h1>
+      <PageTitle name={name} bundle={bundle} doc={(await searchParams).doc}>
+        見直し期限の一覧
+      </PageTitle>
       <p className="mt-2 text-muted">
         {today}時点。
         {excluded > 0 && `廃止済みの${excluded}件は除いています。`}

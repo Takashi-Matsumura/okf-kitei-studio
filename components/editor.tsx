@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useId, useState } from "react";
-import type { EditState } from "@/app/[bundle]/-/edit/[...id]/actions";
+import { Icon } from "@/components/icon";
+import type { EditState } from "@/app/[bundle]/actions";
 import type { Draft } from "@/lib/edit";
 import { statusLabel } from "@/lib/labels";
 
@@ -32,7 +33,7 @@ export function Editor({
     // 画面内のリンク（グラフの点も含む）で移るときは beforeunload が起きない
     const onClick = (e: MouseEvent) => {
       const link = e.target instanceof Element && e.target.closest("a[href]");
-      if (!link || link.hasAttribute("data-discard")) return;
+      if (!link) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (confirm("保存していない変更があります。破棄して移動しますか？")) return;
       e.preventDefault();
@@ -69,11 +70,25 @@ export function Editor({
               {showPreview ? "本文のプレビュー" : "本文（Markdown）"}
             </label>
             {showPreview ? (
-              <button key="edit" type="button" className="chip" onClick={() => setPreviewing(false)}>
+              <button
+                key="edit"
+                type="button"
+                className="chip inline-flex items-center gap-1.5"
+                onClick={() => setPreviewing(false)}
+              >
+                <Icon name="edit" />
                 編集に戻る
               </button>
             ) : (
-              <button key="preview" className="chip" name="intent" value="preview" formNoValidate disabled={pending}>
+              <button
+                key="preview"
+                className="chip inline-flex items-center gap-1.5"
+                name="intent"
+                value="preview"
+                formNoValidate
+                disabled={pending}
+              >
+                <Icon name="preview" />
                 プレビュー
               </button>
             )}
@@ -151,17 +166,23 @@ export function Editor({
             </div>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <button
-            className="min-h-10 cursor-pointer rounded-[var(--radius)] bg-accent px-4 text-paper disabled:opacity-60"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius)] bg-accent px-4 text-paper disabled:opacity-60"
             name="intent"
             value="save"
             disabled={pending}
           >
-            {pending ? "処理しています…" : warnings.length > 0 ? "警告を残したまま保存" : "保存する"}
+            <Icon name="save" />
+            {pending ? "処理しています…" : warnings.length > 0 ? "警告を残したまま保存" : "保存"}
           </button>
-          <Link className="link" href={cancelHref} data-discard>
-            保存せずに戻る
+          <Link
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius)] border border-control px-4 hover:bg-surface"
+            href={cancelHref}
+            scroll={false}
+          >
+            <Icon name="close" />
+            キャンセル
           </Link>
         </div>
       </div>

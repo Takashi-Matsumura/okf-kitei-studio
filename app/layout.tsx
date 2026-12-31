@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             className="link text-sm"
             href="https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md"
           >
-            仕様 v0.3
+            OKF仕様 v0.3
           </a>
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-8">
