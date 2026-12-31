@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "OKFビューア", template: "%s | OKFビューア" },
-  description: "Open Knowledge Formatのバンドルを閲覧する",
+  title: { default: "OKF規程スタジオ", template: "%s | OKF規程スタジオ" },
+  description: "Open Knowledge Formatのバンドルを閲覧・編集する",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-paper px-4 sm:px-8">
           <Link href="/" className="font-semibold">
-            OKFビューア
+            OKF規程スタジオ
           </Link>
           <a
             className="link text-sm"

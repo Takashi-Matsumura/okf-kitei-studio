@@ -1,4 +1,4 @@
-# OKFビューア
+# OKF規程スタジオ（okf-kitei-studio）
 
 [Open Knowledge Format](https://github.com/open-knowledge-format/open-knowledge-format)（OKF）v0.3 で書いた文書を閲覧・編集する Next.js アプリです。
 **OKF を社内規程の管理に使えるか**を確かめるために作った試作で、実運用向けではありません。OKF の公式プロジェクトとは関係ありません。
@@ -23,6 +23,8 @@
 Node.js 22.18 以上が必要です（テストで TypeScript を直接実行するため）。
 
 ```bash
+git clone https://github.com/Takashi-Matsumura/okf-kitei-studio.git
+cd okf-kitei-studio
 npm install
 npm run dev        # http://localhost:3000
 npm test           # 読み込み処理と影響範囲のテスト
