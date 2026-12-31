@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { stringify } from "yaml";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
-import { historyHref, impactHref } from "@/lib/bundles";
+import { historyHref, historyOf, impactHref } from "@/lib/bundles";
 import {
   attentionReasons,
   FRESHNESS_LABEL,
@@ -46,6 +46,7 @@ export function ConceptDetail({
   const fresh = freshness(c.staleAfter, now);
   const attention = attentionReasons(c.status, c.trust, fresh);
   const resolve = linkResolver(bundle, c.file);
+  const updates = historyOf(name, c.file);
   const related = (pick: string[]) =>
     bundle.concepts.filter((x) => pick.includes(x.id));
   const outgoing = related(bundle.edges.filter((e) => e.from === c.id).map((e) => e.to));
@@ -105,6 +106,29 @@ export function ConceptDetail({
               ))}
             </dl>
           </Section>
+          {updates.length > 0 && (
+            <Section title="更新履歴">
+              <ol className="space-y-3">
+                {updates.slice(0, 3).map((u) => (
+                  <li key={u.rev}>
+                    <Link className="link" href={`${historyHref(name, c.id)}?rev=${u.rev}`}>
+                      {u.message}
+                    </Link>
+                    <p className="text-muted">
+                      {u.author}（{formatTime(u.at)}）
+                    </p>
+                  </li>
+                ))}
+              </ol>
+              {updates.length > 3 && (
+                <p className="mt-3">
+                  <Link className="link" href={historyHref(name, c.id)}>
+                    すべての更新を見る（{updates.length}件）
+                  </Link>
+                </p>
+              )}
+            </Section>
+          )}
           {c.sources.length > 0 && (
             <Section title="出典">
               <ul className="space-y-3">
@@ -143,11 +167,6 @@ export function ConceptDetail({
           <p>
             <Link className="link" href={impactHref(name, c.id)}>
               変更したときの影響範囲を見る
-            </Link>
-          </p>
-          <p>
-            <Link className="link" href={historyHref(name, c.id)}>
-              変更履歴と差分を見る
             </Link>
           </p>
           {c.tags.length > 0 && <Section title="タグ">{c.tags.join("、")}</Section>}

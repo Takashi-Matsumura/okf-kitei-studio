@@ -122,7 +122,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
             href={`${historyHref(name)}${from}`}
           >
             <Icon name="history" />
-            変更履歴
+            更新履歴
           </Link>
         </nav>
       </div>

@@ -1,0 +1,201 @@
+# kitei_sample の架空の更新記録。古い順。最初に取り込むとき、Git の履歴として1件ずつ記録する。
+# 今の文書から逆にたどって昔の内容を作るので、最後の内容は必ず kitei_sample/ と一致する。
+#   new: この更新で追加した文書
+#   edit: この更新で書き換えた箇所。was が前、now が後（now は、その時点の文書に1か所だけあること）
+- at: "2025-09-25T10:00:00+09:00"
+  author: kobayashi
+  message: 規程集を作り、情報セキュリティ規程を登録
+  new: [index.md, rules/information-security.md]
+
+- at: "2025-10-06T10:30:00+09:00"
+  author: yamada
+  message: 出張旅費規程（2023年版）を登録
+  new: [rules/travel-expenses.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [出張旅費規程](rules/travel-expenses.md) - 宿泊費の上限と日当。
+
+- at: "2026-03-10T10:20:00+09:00"
+  author: tanaka
+  message: 人事部の規程3本（就業、在宅勤務、慶弔見舞金）を登録
+  new: [rules/work-rules.md, rules/remote-work.md, rules/condolence.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [就業規則（抜粋）](rules/work-rules.md) - 勤務時間と休暇。
+          * [在宅勤務規程](rules/remote-work.md) - 在宅勤務の対象と条件。
+      - was: ""
+        now: |
+          * [慶弔見舞金規程](rules/condolence.md) - 結婚・出産・弔事の見舞金。
+
+- at: "2026-03-18T10:10:00+09:00"
+  author: yamada
+  message: 出張旅費規程を改定し、宿泊費の上限を地域別に引き上げ
+  edit:
+    rules/travel-expenses.md:
+      - was: "description: 国内出張の交通費、宿泊費の上限、日当を定める。\n"
+        now: "description: 国内出張の交通費、宿泊費の上限、日当を定める。2026年4月に宿泊費の上限を引き上げた。\n"
+      - was: 'generated: { by: "human:yamada", at: "2023-03-15T01:00:00Z" }'
+        now: 'generated: { by: "human:yamada", at: "2026-03-18T01:00:00Z" }'
+      - was: 'stale_after: "2026-04-01"'
+        now: 'stale_after: "2027-04-01"'
+      - was: ""
+        now: |
+          sources:
+            - id: board-2026-03
+              resource: 取締役会議事録（2026年3月25日）
+              title: 出張旅費規程の改定決議
+              author: "team:soumu"
+            - id: hotel-survey
+              resource: 2025年度の出張精算データ（宿泊費）
+              title: 宿泊費の実績調査
+              author: "team:keiri"
+      - was: 'x-sample-effective: "2023-04-01"'
+        now: 'x-sample-effective: "2026-04-01"'
+      - was: |
+          宿泊費は、次の金額（1泊・税込）を上限として実費を支給する。
+
+          | 区分 | 全地域 |
+          |---|---|
+          | 一般社員 | 9,000円 |
+          | 管理職 | 11,000円 |
+        now: |
+          宿泊費は、次の金額（1泊・税込）を上限として実費を支給する。[^board-2026-03]
+
+          | 区分 | 東京23区・大阪市 | その他の地域 |
+          |---|---|---|
+          | 一般社員 | 13,000円 | 11,000円 |
+          | 管理職 | 15,000円 | 13,000円 |
+      - was: |
+          この規程は、2023年4月1日から施行する。
+        now: |
+          1. この規程は、2026年4月1日から施行する。
+          2. 2026年3月31日までに出発した出張には、[2023年版](travel-expenses-2023.md)を適用する。
+
+          [^board-2026-03]: 取締役会議事録（2026年3月25日）
+
+- at: "2026-03-18T10:40:00+09:00"
+  author: yamada
+  message: 経費精算規程を登録
+  new: [rules/expense-claims.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [経費精算規程](rules/expense-claims.md) - 立替経費の精算期限と証憑。
+
+- at: "2026-03-20T10:15:00+09:00"
+  author: sato
+  message: 規程管理規程と職務権限規程を登録
+  new: [rules/rule-management.md, rules/authority.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [規程管理規程](rules/rule-management.md) - 規程の制定・改定・廃止と見直しの決まり。
+          * [職務権限規程](rules/authority.md) - 金額ごとの決裁者。
+
+- at: "2026-03-25T10:30:00+09:00"
+  author: suzuki
+  message: 4月1日に施行する規程7本の内容を確認
+  edit:
+    rules/travel-expenses.md:
+      - was: 'verified: { by: "human:suzuki", at: "2023-03-24T01:00:00Z" }'
+        now: 'verified: { by: "human:suzuki", at: "2026-03-25T01:00:00Z" }'
+    rules/expense-claims.md: &verified
+      - was: ""
+        now: "verified: { by: \"human:suzuki\", at: \"2026-03-25T01:00:00Z\" }\n"
+    rules/rule-management.md: *verified
+    rules/authority.md: *verified
+    rules/work-rules.md: *verified
+    rules/remote-work.md: *verified
+    rules/condolence.md: *verified
+
+- at: "2026-04-01T10:10:00+09:00"
+  author: yamada
+  message: 2023年版を廃止した旧版として分け、出張の手順を追加
+  new: [log.md, rules/travel-expenses-2023.md, procedures/business-trip.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [出張旅費規程（2023年版）](rules/travel-expenses-2023.md) - 廃止済みの旧版。
+      - was: ""
+        now: |
+
+          # 手順
+
+          * [出張の申請から精算まで](procedures/business-trip.md) - 出張する人が行う手続き。
+
+- at: "2026-04-01T10:40:00+09:00"
+  author: sato
+  message: 稟議の起案手順と、用語「所属長」を追加
+  new: [procedures/approval-request.md, terms/department-head.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [稟議の起案手順](procedures/approval-request.md) - 決裁を受けるための手続き。
+
+          # 用語
+
+          * [所属長](terms/department-head.md) - 規程に出てくる「所属長」の範囲。
+
+- at: "2026-04-02T10:20:00+09:00"
+  author: ito
+  message: 手順2本と用語の内容を確認
+  edit:
+    procedures/business-trip.md: &checked
+      - was: ""
+        now: "verified: { by: \"human:ito\", at: \"2026-04-02T01:00:00Z\" }\n"
+    procedures/approval-request.md: *checked
+    terms/department-head.md: *checked
+
+- at: "2026-12-01T14:05:00+09:00"
+  author: ai-assistant
+  message: 生成AI利用規程の案と、宿泊費のよくある質問を追加
+  new: [rules/generative-ai-draft.md, faq/hotel-limit.md]
+  edit:
+    index.md:
+      - was: ""
+        now: |
+          * [生成AI利用規程（案）](rules/generative-ai-draft.md) - 検討中の新しい規程。
+      - was: ""
+        now: |
+
+          # よくある質問
+
+          * [宿泊費はいくらまで？](faq/hotel-limit.md) - 宿泊費の上限についての回答。
+    log.md:
+      - was: ""
+        now: |
+          ## 2026-12-01
+          * **Creation**: [生成AI利用規程（案）](rules/generative-ai-draft.md)と[宿泊費のよくある質問](faq/hotel-limit.md)を追加。
+
+- at: "2026-12-10T14:05:00+09:00"
+  author: ai-assistant
+  message: 在宅勤務規程の文章を読みやすく整えた（内容の変更なし、人の確認は未実施）
+  edit:
+    rules/remote-work.md:
+      - was: 'generated: { by: "human:tanaka", at: "2026-03-10T01:00:00Z" }'
+        now: 'generated: { by: ai-assistant/1.0, at: "2026-12-10T05:00:00Z" }'
+      - was: 入社から3か月を経過した社員であって、[所属長](../terms/department-head.md)の許可を受けたものを、在宅勤務の対象者とする。
+        now: 入社から3か月を経過し、[所属長](../terms/department-head.md)の許可を受けた社員を対象とする。
+      - was: 在宅勤務中においても[情報セキュリティ規程](information-security.md)を遵守するものとし、社外秘の書類を自宅において印刷することを禁止する。
+        now: 在宅勤務中も[情報セキュリティ規程](information-security.md)を守り、社外秘の書類を自宅で印刷してはならない。
+    log.md:
+      - was: ""
+        now: |
+          ## 2026-12-10
+          * **Update**: [在宅勤務規程](rules/remote-work.md)の文章をAIで整えた。人の確認は未実施。
+
+- at: "2026-12-28T09:05:00+09:00"
+  author: kitei-link-check
+  message: 宿泊費のよくある質問の参照先を自動で確認
+  edit:
+    faq/hotel-limit.md:
+      - was: ""
+        now: "verified: { by: \"process:kitei-link-check\", at: \"2026-12-28T00:00:00Z\" }\n"

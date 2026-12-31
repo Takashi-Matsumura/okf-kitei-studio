@@ -1,7 +1,7 @@
 // 文書の取り込みと、Git で直した内容の反映。使い方は README を参照。
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { bundleFolders, importFolder, openStore, syncFromRepo } from "../lib/store.ts";
+import { bundleFolders, importFolder, openStore, seed, syncFromRepo } from "../lib/store.ts";
 
 const root = path.join(import.meta.dirname, "..");
 const { values, positionals } = parseArgs({
@@ -9,7 +9,11 @@ const { values, positionals } = parseArgs({
   options: { force: { type: "boolean", default: false } },
 });
 const [command, ...targets] = positionals;
-const open = () => openStore(path.join(root, "data/okf.db"), path.join(root, "data/repo"));
+function open() {
+  const store = openStore(path.join(root, "data/okf.db"), path.join(root, "data/repo"));
+  seed(store, path.join(root, "bundles"));
+  return store;
+}
 
 function runImport() {
   const folders = targets.length
@@ -26,7 +30,7 @@ function runImport() {
       process.exitCode = 1;
       console.log(`${name}: 取り込んだあとに直した文書が失われるため、取り込みませんでした`);
       for (const f of r.conflicts) console.log(`  - ${f}`);
-      console.log("  上書きするには --force を付けてください（今の内容は変更履歴に残ります）");
+      console.log("  上書きするには --force を付けてください（今の内容は更新履歴に残ります）");
     } else {
       console.log(`${name}: 追加 ${r.added}、更新 ${r.updated}、削除 ${r.removed}`);
     }

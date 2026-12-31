@@ -161,7 +161,7 @@ body {
   font-size: 0.875rem;
 }
 
-/* 変更履歴の差分。色だけに頼らないよう、行頭に + と − も付ける */
+/* 更新履歴の差分。色だけに頼らないよう、行頭に + と − も付ける */
 .diff-add {
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
 }

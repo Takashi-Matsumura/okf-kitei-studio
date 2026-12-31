@@ -12,6 +12,7 @@ import {
   initRepo,
   isDirty,
 } from "./repo.ts";
+import { historySteps } from "./sample-history.ts";
 
 const SCHEMA = `
   create table if not exists files (
@@ -214,6 +215,19 @@ function syncInto(store: Store) {
 /** Git 側で直接コミットした変更を、データベースに反映する */
 export const syncFromRepo = (store: Store) => transaction(store, () => syncInto(store));
 
+/** 更新記録（<名前>.history.yaml）のあるサンプルは、昔の内容から順に Git に記録して取り込む */
+function importSample(store: Store, bundle: string, dir: string) {
+  const log = `${dir}.history.yaml`;
+  if (!fs.existsSync(log)) return void importInto(store, bundle, dir, false);
+  const incoming = readFolder(dir);
+  // 途中で止まらないよう、すべての記録を確かめてから書き込む
+  const steps = historySteps(fs.readFileSync(log, "utf8"), incoming);
+  replaceBundle(store, bundle, [], incoming, 0, new Date().toISOString());
+  for (const { changes, ...info } of steps) {
+    commitChanges(store.repo, new Map([...changes].map(([f, c]) => [inRepo(bundle, f), c])), info);
+  }
+}
+
 /** まだ何も入っていなければ、履歴のリポジトリから戻す。それもなければ root のサンプルを取り込む */
 export function seed(store: Store, root: string) {
   const isEmpty = () => !store.db.prepare("select 1 from files limit 1").get();
@@ -222,6 +236,6 @@ export function seed(store: Store, root: string) {
     // 待っている間に、別のプロセスが取り込みを終えていることがある
     if (!isEmpty()) return;
     if (hasCommits(store.repo)) syncInto(store);
-    else for (const { name, dir } of bundleFolders(root)) importInto(store, name, dir, false);
+    else for (const { name, dir } of bundleFolders(root)) importSample(store, name, dir);
   });
 }
