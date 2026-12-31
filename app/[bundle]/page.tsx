@@ -9,6 +9,7 @@ import { Icon, IconLink } from "@/components/icon";
 import {
   conceptHref,
   EDITABLE,
+  historyHref,
   impactHref,
   listBundles,
   loadBundle,
@@ -115,6 +116,13 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
           >
             <Icon name="impact" />
             変更の影響範囲
+          </Link>
+          <Link
+            className="chip inline-flex items-center gap-1.5"
+            href={`${historyHref(name)}${from}`}
+          >
+            <Icon name="history" />
+            変更履歴
           </Link>
         </nav>
       </div>

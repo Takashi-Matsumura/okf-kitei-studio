@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  // bundles/ は実行時に fs で読むため、デプロイ成果物に含める
+  // bundles/ は最初の取り込みで読むため、デプロイ成果物に含める
   outputFileTracingIncludes: { "/*": ["./bundles/**/*"] },
   cacheComponents: true,
   partialPrefetching: true,

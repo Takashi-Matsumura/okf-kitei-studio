@@ -337,26 +337,34 @@ export function ownerOf(c: Concept): string | undefined {
 }
 
 /** §3.2: `.` で始まるものは対象外。シンボリックリンクは辿らない */
-function walk(root: string, dir = ""): string[] {
+export function listFiles(root: string, dir = ""): string[] {
   return fs
     .readdirSync(path.join(root, dir), { withFileTypes: true })
     .filter((e) => !e.name.startsWith("."))
     .flatMap((e) => {
       const p = path.posix.join(dir, e.name);
-      if (e.isDirectory()) return walk(root, p);
+      if (e.isDirectory()) return listFiles(root, p);
       return e.isFile() ? [p] : [];
     })
     .sort();
 }
 
-/** drafts を渡すと、そのファイルだけ保存前の内容に置き換えて読む */
-export function loadBundleFrom(
-  root: string,
-  drafts: ReadonlyMap<string, string> = new Map(),
-): Bundle {
-  const files = walk(root);
-  const read = (f: string) =>
-    drafts.get(f) ?? fs.readFileSync(path.join(root, f), "utf8");
+/** フォルダのファイルを読む。drafts を渡すと、そのファイルだけ保存前の内容に置き換える */
+export const loadBundleFrom = (root: string, drafts: ReadonlyMap<string, string> = new Map()) =>
+  readBundle(
+    path.basename(root),
+    new Map(
+      listFiles(root).map((f) => [
+        f,
+        drafts.get(f) ?? fs.readFileSync(path.join(root, f), "utf8"),
+      ]),
+    ),
+  );
+
+/** contents は、bundle root からの相対パスと原文の組 */
+export function readBundle(name: string, contents: ReadonlyMap<string, string>): Bundle {
+  const files = [...contents.keys()];
+  const read = (f: string) => contents.get(f)!;
   const concepts: Concept[] = [];
   const warnings: string[] = [];
 
@@ -429,7 +437,7 @@ export function loadBundleFrom(
     : undefined;
   if (index?.error) warnings.push(`index.md: ${index.error}`);
   return {
-    title: text(index?.data?.title) ?? path.basename(root),
+    title: text(index?.data?.title) ?? name,
     description: text(index?.data?.description),
     okfVersion: text(index?.data?.okf_version),
     license: text(index?.data?.license),

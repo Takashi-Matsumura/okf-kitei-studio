@@ -1,22 +1,32 @@
-import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
-import { loadBundleFrom } from "./okf";
+import { readBundle } from "./okf";
+import { changedFiles, diffOf, history } from "./repo";
+import { listNames, openStore, readFiles, seed } from "./store";
 
-const ROOT = path.join(process.cwd(), "bundles");
+// 開発サーバがこのファイルを読み込み直しても、接続を増やさない
+const shared = globalThis as { okfStore?: ReturnType<typeof openStore> };
 
-export const listBundles = cache(() =>
-  fs
-    .readdirSync(ROOT, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith("."))
-    .map((e) => e.name)
-    .sort(),
-);
+/** 文書の保存先。最初に開いたときだけ、同梱のサンプルを取り込む */
+export function store() {
+  if (!shared.okfStore) {
+    const data = path.join(process.cwd(), "data");
+    const opened = openStore(path.join(data, "okf.db"), path.join(data, "repo"));
+    seed(opened, path.join(process.cwd(), "bundles"));
+    shared.okfStore = opened;
+  }
+  return shared.okfStore;
+}
 
-/** name は URL 由来なので、実在するディレクトリ名と一致した場合だけ読む */
-export const loadBundle = cache((name: string) =>
-  listBundles().includes(name) ? loadBundleFrom(path.join(ROOT, name)) : null,
-);
+export const listBundles = cache(() => listNames(store()));
+
+const contentsOf = cache((name: string) => readFiles(store(), name));
+
+/** name は URL 由来。取り込まれている名前と一致しなければ null になる */
+export const loadBundle = cache((name: string) => {
+  const contents = contentsOf(name);
+  return contents.size > 0 ? readBundle(name, contents) : null;
+});
 
 /**
  * ログインの仕組みがないため、編集できるのは開発サーバだけにする。
@@ -24,14 +34,25 @@ export const loadBundle = cache((name: string) =>
  */
 export const EDITABLE = process.env.NODE_ENV === "development";
 
-/** bundle と id は利用者から届く値なので、読み込んだ概念と一致した場合だけパスにする */
+/** name と id は利用者から届く値なので、読み込んだ概念と一致した場合だけ返す */
 export function conceptSource(name: string, id: string) {
-  const root = path.join(ROOT, name);
-  const concept = loadBundle(name)?.concepts.find((c) => c.id === id);
-  if (!concept) return null;
-  const file = path.join(root, concept.file);
-  return { root, file, concept, raw: fs.readFileSync(file, "utf8") };
+  const bundle = loadBundle(name);
+  const concept = bundle?.concepts.find((c) => c.id === id);
+  if (!bundle || !concept) return null;
+  const contents = contentsOf(name);
+  return { bundle, concept, contents, raw: contents.get(concept.file)! };
 }
+
+/** 変更履歴。file を渡すと、その文書だけの履歴になる */
+export const historyOf = (name: string, file?: string) =>
+  history(store().repo, file ? `${name}/${file}` : name);
+
+/** 1回の変更で変わったファイルと差分。rev は historyOf が返した値だけを渡す */
+export const diffsOf = (name: string, rev: string, file?: string) =>
+  changedFiles(store().repo, rev, file ? `${name}/${file}` : name).map((f) => ({
+    file: f.slice(name.length + 1),
+    lines: diffOf(store().repo, rev, f),
+  }));
 
 const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;
@@ -39,6 +60,8 @@ export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;
 export const reviewHref = (name: string) => `${bundleHref(name)}/-/review`;
 export const impactHref = (name: string, id?: string) =>
   `${bundleHref(name)}/-/impact${id ? `/${encodePath(id)}` : ""}`;
+export const historyHref = (name: string, id?: string) =>
+  `${bundleHref(name)}/-/history${id ? `/${encodePath(id)}` : ""}`;
 export const conceptHref = (name: string, id: string) =>
   `${bundleHref(name)}/${encodePath(id)}`;
 /** スタジオの左側に出すもの。list: 一覧 / doc: ビューア / edit: エディタ */

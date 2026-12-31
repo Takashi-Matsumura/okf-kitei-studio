@@ -42,3 +42,4 @@ next-env.d.ts
 
 # 本物のデータ（公開しない）
 /private-data/
+/data/
