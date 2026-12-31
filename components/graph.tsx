@@ -36,6 +36,9 @@ const HEIGHT = 520;
 const DRAG_THRESHOLD = 4;
 const STEP = Math.PI / 12;
 const PAN_STEP = 40;
+/** 選んでいる点の大きさの倍率と、点の縁から丸枠の外側までの幅 */
+const SELECTED_SCALE = 1.35;
+const SELECTED_RING = 8;
 /** 中央の文書を切り替えるときの動きの長さ（ミリ秒） */
 const CENTER_MS = 450;
 const ARROWS: Record<string, [number, number]> = {
@@ -116,7 +119,12 @@ export function Graph({
 
   const radius = nodeRadius(items.length);
   const nodes = items
-    .map((i) => ({ ...i, ...project(i.position, view, WIDTH, HEIGHT, radius) }))
+    .map((i) => {
+      const p = project(i.position, view, WIDTH, HEIGHT, radius);
+      const r = i.id === selected ? p.r * SELECTED_SCALE : p.r;
+      // 線と名前は、丸枠に重ならないよう outer の外側に置く
+      return { ...i, ...p, r, outer: i.id === selected ? r + SELECTED_RING : r };
+    })
     .sort((a, b) => a.depth - b.depth);
   const shown = new Map(nodes.map((n) => [n.id, n]));
   const links = edges.filter((e) => shown.has(e.from) && shown.has(e.to));
@@ -134,7 +142,7 @@ export function Graph({
       id: n.id,
       x: n.x,
       y: n.y,
-      r: n.r,
+      r: n.outer,
       label: shorten(n.title),
       priority:
         n.depth +
@@ -303,17 +311,17 @@ export function Graph({
             const b = shown.get(e.to)!;
             const d = Math.hypot(b.x - a.x, b.y - a.y);
             // 前後に重なって見える2点の間には、線を引く隙間がない
-            if (d < a.r + b.r + 4) return null;
+            if (d < a.outer + b.outer + 4) return null;
             const ux = (b.x - a.x) / d;
             const uy = (b.y - a.y) / d;
             const on = focus && (e.from === focus.id || e.to === focus.id);
             return (
               <line
                 key={`${e.from} ${e.to}`}
-                x1={a.x + ux * (a.r + 1)}
-                y1={a.y + uy * (a.r + 1)}
-                x2={b.x - ux * (b.r + 2)}
-                y2={b.y - uy * (b.r + 2)}
+                x1={a.x + ux * (a.outer + 1)}
+                y1={a.y + uy * (a.outer + 1)}
+                x2={b.x - ux * (b.outer + 2)}
+                y2={b.y - uy * (b.outer + 2)}
                 stroke={on ? "var(--color-accent)" : "var(--color-control)"}
                 strokeWidth={on ? 2 : 1}
                 opacity={on ? 1 : focus ? 0.15 : fade((a.depth + b.depth) / 2)}
@@ -329,6 +337,7 @@ export function Graph({
             return (
               <Link
                 key={n.id}
+                className="graph-node"
                 href={n.href}
                 aria-label={`${n.title}（${n.type}）`}
                 aria-current={n.id === selected || undefined}
@@ -342,15 +351,25 @@ export function Graph({
                   if (e.metaKey || e.ctrlKey) moveToCenter(n);
                 }}
               >
-                <circle cx={n.x} cy={n.y} r={n.r + 4} fill="transparent" />
+                <circle cx={n.x} cy={n.y} r={n.outer + 4} fill="transparent" />
+                <circle
+                  className="graph-focus"
+                  cx={n.x}
+                  cy={n.y}
+                  r={n.outer + 4}
+                  fill="none"
+                  stroke="var(--color-ink)"
+                  strokeWidth={1.5}
+                  strokeDasharray="4 3"
+                />
                 {n.id === selected && (
                   <circle
                     cx={n.x}
                     cy={n.y}
-                    r={n.r + 6}
+                    r={n.outer - 2}
                     fill="none"
-                    stroke="var(--color-accent)"
-                    strokeWidth={3}
+                    stroke="var(--color-selected)"
+                    strokeWidth={4}
                   />
                 )}
                 {n.id === centerId && n.id !== selected && (
@@ -365,7 +384,9 @@ export function Graph({
                 )}
                 {/* 薄くしても後ろの線が透けないよう、下地を敷く */}
                 <circle cx={n.x} cy={n.y} r={n.r} fill="var(--color-paper)" />
-                <g opacity={focus ? (near.has(n.id) ? 1 : 0.25) : fade(n.depth)}>
+                <g opacity={
+                    focus ? (near.has(n.id) ? 1 : 0.25) : n.id === selected ? 1 : fade(n.depth)
+                  }>
                   <circle
                     cx={n.x}
                     cy={n.y}

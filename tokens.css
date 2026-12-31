@@ -10,5 +10,6 @@
   --okf-control: light-dark(oklch(60% 0.015 255), oklch(58% 0.015 255));
   --okf-accent: light-dark(oklch(50% 0.2 258), oklch(74% 0.13 256));
   --okf-attention: light-dark(oklch(48% 0.12 55), oklch(80% 0.13 75));
+  --okf-selected: light-dark(oklch(57% 0.24 350), oklch(74% 0.19 350));
   --radius: 6px;
 }
