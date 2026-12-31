@@ -93,7 +93,7 @@ export async function submitEdit(
       saved = saveFile(store(), edit);
     } catch (e) {
       console.error(e);
-      return { error: "変更履歴（Git）に記録できなかったため、保存を取り消しました。詳しい原因は開発サーバのログにあります。" };
+      return { error: "更新履歴（Git）に記録できなかったため、保存を取り消しました。詳しい原因は開発サーバのログにあります。" };
     }
     if (saved === "stale") return stale;
     if (saved === "diverged") {

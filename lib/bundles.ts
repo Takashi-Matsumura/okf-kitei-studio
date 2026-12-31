@@ -43,7 +43,7 @@ export function conceptSource(name: string, id: string) {
   return { bundle, concept, contents, raw: contents.get(concept.file)! };
 }
 
-/** 変更履歴。file を渡すと、その文書だけの履歴になる */
+/** 更新履歴。file を渡すと、その文書だけの履歴になる */
 export const historyOf = (name: string, file?: string) =>
   history(store().repo, file ? `${name}/${file}` : name);
 

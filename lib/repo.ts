@@ -1,4 +1,4 @@
-// 文書の変更履歴（Git）。アプリとは別の、文書だけのリポジトリを使う。
+// 文書の更新履歴（Git）。アプリとは別の、文書だけのリポジトリを使う。
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

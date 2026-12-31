@@ -144,7 +144,7 @@ export function Editor({
           <Field label="編集者（必須）" note="例: tanaka。「作成」の欄に human:tanaka と記録します">
             <input className="control w-full" name="editor" autoComplete="username" required />
           </Field>
-          <Field label="変更の理由（必須）" note="例: 宿泊費の上限を改定。変更履歴に残ります">
+          <Field label="変更の理由（必須）" note="例: 宿泊費の上限を改定。更新履歴に残ります">
             <input className="control w-full" name="message" maxLength={200} required />
           </Field>
         </div>

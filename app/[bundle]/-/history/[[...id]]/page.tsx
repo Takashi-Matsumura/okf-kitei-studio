@@ -18,7 +18,7 @@ import { decodeParam } from "@/lib/request";
 
 type Props = PageProps<"/[bundle]/-/history/[[...id]]">;
 
-export const metadata: Metadata = { title: "変更履歴" };
+export const metadata: Metadata = { title: "更新履歴" };
 
 export function generateStaticParams() {
   const all = listBundles().map((bundle) => ({ bundle, id: [] as string[] }));
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 
 export default function Page({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<p className="text-muted">変更履歴を読んでいます…</p>}>
+    <Suspense fallback={<p className="text-muted">更新履歴を読んでいます…</p>}>
       <HistoryView params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -61,13 +61,13 @@ async function HistoryView({ params, searchParams }: Props) {
           <>
             <span aria-hidden>/</span>
             <Link className="link" href={historyHref(name)}>
-              変更履歴
+              更新履歴
             </Link>
           </>
         )}
       </nav>
       <PageTitle name={name} bundle={bundle} doc={back}>
-        {concept ? `「${concept.title}」の変更履歴` : "変更履歴"}
+        {concept ? `「${concept.title}」の更新履歴` : "更新履歴"}
       </PageTitle>
       <p className="mt-2 text-muted">
         新しい順です。選ぶと、そのときの差分を表示します。
