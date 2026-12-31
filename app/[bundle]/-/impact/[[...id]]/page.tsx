@@ -12,6 +12,7 @@ import {
 } from "@/lib/bundles";
 import { createImpact, type Passage } from "@/lib/impact";
 import { type Article, type Bundle, type Concept, ownerOf } from "@/lib/okf";
+import { decodeParam } from "@/lib/request";
 
 type Props = PageProps<"/[bundle]/-/impact/[[...id]]">;
 
@@ -35,14 +36,14 @@ export default function Page({ params, searchParams }: Props) {
 
 async function ImpactView({ params, searchParams }: Props) {
   const { bundle: rawName, id: segments = [] } = await params;
-  const name = decodeURIComponent(rawName);
+  const name = decodeParam(rawName);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
   if (segments.length === 0) {
     return <Ranking name={name} bundle={bundle} doc={(await searchParams).doc} />;
   }
 
-  const id = segments.map(decodeURIComponent).join("/");
+  const id = segments.map(decodeParam).join("/");
   const target = bundle.concepts.find((c) => c.id === id);
   if (!target) notFound();
   const impact = createImpact(bundle);

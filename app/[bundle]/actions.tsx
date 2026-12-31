@@ -2,11 +2,13 @@
 
 import fs from "node:fs";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConceptBody } from "@/components/concept-body";
 import { conceptSource, docHref, EDITABLE, type Screen } from "@/lib/bundles";
 import { applyEdit, type Draft, fingerprint } from "@/lib/edit";
 import { linkResolver, loadBundleFrom } from "@/lib/okf";
+import { isLocalHost } from "@/lib/request";
 
 export type EditState = {
   error?: string;
@@ -25,6 +27,10 @@ export async function submitEdit(
   form: FormData,
 ): Promise<EditState> {
   if (!EDITABLE) return { error: "編集は開発サーバでだけ使えます。" };
+  // proxy.ts でも確かめているが、書き換える処理は単独でも守る
+  if (!isLocalHost((await headers()).get("host"))) {
+    return { error: "localhost か 127.0.0.1 で開いてください。" };
+  }
   // 移動先は決まった2通りだけにする
   const screen: Screen = from === "full" ? "full" : "studio";
   const source = conceptSource(name, id);

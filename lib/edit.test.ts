@@ -105,3 +105,31 @@ test("保存前の内容で読むと、ほかの文書に出る警告もわか�
   const added = loadBundleFrom(root, new Map([[file, draft]])).warnings.filter((w) => !before.has(w));
   assert.ok(added.some((w) => w.startsWith("terms/department-head.md: 参照先の条がありません")));
 });
+
+test("改行が大量に続く本文でも、すぐに処理が終わる", () => {
+  const body = `a${"\n".repeat(150_000)}b`;
+  const start = performance.now();
+  const r = edit({ body });
+  assert.ok(performance.now() - start < 1000, `${Math.round(performance.now() - start)}ms かかった`);
+  assert.ok(r.ok);
+});
+
+test("本文の前後の改行だけを取り除く", () => {
+  assert.match(saved({ body: "\n\n一行目\n\n二行目\n\n\n" }), /---\n\n一行目\n\n二行目\n$/);
+});
+
+test("長すぎる入力は保存しない", () => {
+  assert.ok(!edit({ body: "あ".repeat(200_001) }).ok);
+  assert.ok(!edit({ title: "あ".repeat(201) }).ok);
+  assert.ok(edit({ title: "あ".repeat(200) }).ok);
+});
+
+test("もとから長い項目があっても、ほかの項目は直せる", () => {
+  const raw = RAW.replace("title: 所属長 #", `title: ${"あ".repeat(300)} #`);
+  assert.ok(edit({ type: "規程" }, raw).ok);
+});
+
+test("frontmatter の先頭の空行も残す", () => {
+  const raw = RAW.replace("---\n#", "---\n\n#");
+  assert.equal(saved({ title: "所属の長" }, raw).slice(0, 8), raw.slice(0, 8));
+});

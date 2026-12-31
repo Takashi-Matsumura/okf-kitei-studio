@@ -20,6 +20,7 @@ import { attentionReasons } from "@/lib/labels";
 import { layoutGraph } from "@/lib/layout";
 import { requestTime } from "@/lib/now";
 import { freshness, parseTimestamp } from "@/lib/okf";
+import { decodeParam } from "@/lib/request";
 import { reviewItems } from "@/lib/review";
 
 export function generateStaticParams() {
@@ -31,7 +32,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[bundle]">): Promise<Metadata> {
   const { bundle } = await params;
-  return { title: loadBundle(decodeURIComponent(bundle))?.title };
+  return { title: loadBundle(decodeParam(bundle))?.title };
 }
 
 const day = new Intl.DateTimeFormat("ja-JP", {
@@ -54,7 +55,7 @@ export default function Page({ params, searchParams }: PageProps<"/[bundle]">) {
 }
 
 async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
-  const name = decodeURIComponent((await params).bundle);
+  const name = decodeParam((await params).bundle);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
 
