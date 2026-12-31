@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { stringify } from "yaml";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
-import { impactHref } from "@/lib/bundles";
+import { historyHref, impactHref } from "@/lib/bundles";
 import {
   attentionReasons,
   FRESHNESS_LABEL,
@@ -15,7 +15,7 @@ const jst = new Intl.DateTimeFormat("ja-JP", {
   timeStyle: "short",
   timeZone: "Asia/Tokyo",
 });
-function formatTime(value: string | undefined) {
+export function formatTime(value: string | undefined) {
   const at = parseTimestamp(value);
   return at === undefined ? (value ?? "日時の記載なし") : `${jst.format(at)} JST`;
 }
@@ -143,6 +143,11 @@ export function ConceptDetail({
           <p>
             <Link className="link" href={impactHref(name, c.id)}>
               変更したときの影響範囲を見る
+            </Link>
+          </p>
+          <p>
+            <Link className="link" href={historyHref(name, c.id)}>
+              変更履歴と差分を見る
             </Link>
           </p>
           {c.tags.length > 0 && <Section title="タグ">{c.tags.join("、")}</Section>}

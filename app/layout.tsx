@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="border-t border-rule px-4 py-4 text-sm text-muted sm:px-8">
-          <code>bundles/</code> にフォルダを置くと一覧に加わります
+          <code>npm run db:import</code> で取り込むと一覧に加わります
         </footer>
       </body>
     </html>

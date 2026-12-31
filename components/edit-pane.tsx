@@ -21,7 +21,7 @@ export function EditPane({
   if (!source) return null;
   const opened = fingerprint(source.raw);
   return (
-    // ファイルが変わったら、前の入力を残さず作り直す
+    // 文書が変わったら、前の入力を残さず作り直す
     <Editor
       key={`${id} ${opened}`}
       draft={draftOf(source.concept)}
