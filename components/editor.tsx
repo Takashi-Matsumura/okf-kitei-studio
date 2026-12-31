@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useState } from "react";
 import type { EditState } from "@/app/[bundle]/-/edit/[...id]/actions";
 import type { Draft } from "@/lib/edit";
 import { statusLabel } from "@/lib/labels";
@@ -24,12 +24,26 @@ export function Editor({
   const [state, submit, pending] = useActionState(action, {});
   const [previewing, setPreviewing] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const uid = useId();
 
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    // 画面内のリンク（グラフの点も含む）で移るときは beforeunload が起きない
+    const onClick = (e: MouseEvent) => {
+      const link = e.target instanceof Element && e.target.closest("a[href]");
+      if (!link || link.hasAttribute("data-discard")) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (confirm("保存していない変更があります。破棄して移動しますか？")) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
     window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
+    window.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("click", onClick, true);
+    };
   }, [dirty]);
 
   const warnings = state.warnings ?? [];
@@ -37,7 +51,7 @@ export function Editor({
 
   return (
     <form
-      className="mt-8"
+      className="@container mt-6"
       onChange={() => setDirty(true)}
       // action 属性で送ると、エラーのときも入力が消える
       onSubmit={(e) => {
@@ -48,10 +62,10 @@ export function Editor({
         startTransition(() => submit(form));
       }}
     >
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid gap-10 @[60rem]:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <div className="mb-3 flex min-h-9 items-center justify-between gap-4">
-            <label htmlFor="body" className="font-semibold">
+            <label htmlFor={`${uid}body`} className="font-semibold">
               {showPreview ? "本文のプレビュー" : "本文（Markdown）"}
             </label>
             {showPreview ? (
@@ -65,7 +79,7 @@ export function Editor({
             )}
           </div>
           <textarea
-            id="body"
+            id={`${uid}body`}
             name="body"
             hidden={showPreview}
             defaultValue={draft.body}
@@ -84,12 +98,12 @@ export function Editor({
             <input
               className="control w-full"
               name="type"
-              list="concept-types"
+              list={`${uid}types`}
               defaultValue={draft.type}
               required
             />
           </Field>
-          <datalist id="concept-types">
+          <datalist id={`${uid}types`}>
             {types.map((t) => (
               <option key={t} value={t} />
             ))}
@@ -146,7 +160,7 @@ export function Editor({
           >
             {pending ? "処理しています…" : warnings.length > 0 ? "警告を残したまま保存" : "保存する"}
           </button>
-          <Link className="link" href={cancelHref}>
+          <Link className="link" href={cancelHref} data-discard>
             保存せずに戻る
           </Link>
         </div>

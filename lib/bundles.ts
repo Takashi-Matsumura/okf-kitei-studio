@@ -41,5 +41,11 @@ export const impactHref = (name: string, id?: string) =>
   `${bundleHref(name)}/-/impact${id ? `/${encodePath(id)}` : ""}`;
 export const conceptHref = (name: string, id: string) =>
   `${bundleHref(name)}/${encodePath(id)}`;
+/** スタジオの左側に出すもの。list: 一覧 / doc: ビューア / edit: エディタ */
+export type StudioView = "list" | "doc" | "edit";
+export const studioHref = (name: string, view: StudioView, id?: string) => {
+  const query = new URLSearchParams({ view, ...(id && { doc: id }) });
+  return `${bundleHref(name)}?${query}`;
+};
 export const editHref = (name: string, id: string) =>
   `${bundleHref(name)}/-/edit/${encodePath(id)}`;

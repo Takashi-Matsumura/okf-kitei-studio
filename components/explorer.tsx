@@ -1,19 +1,52 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { Graph, type Item } from "@/components/graph";
 import { TypeIcon } from "@/components/type-icon";
 import { TRUST_LABEL } from "@/lib/labels";
+import type { StudioView } from "@/lib/bundles";
 import type { Edge } from "@/lib/okf";
 
 export function Explorer({
   items,
   edges,
+  view,
+  selected,
+  tabs,
+  children,
 }: {
-  items: Item[];
+  items: (Item & {
+    /** 左側に表示するときの URL */
+    studioHref: string;
+    /** 再確認の期限 */
+    due?: string;
+  })[];
   edges: Edge[];
+  view: StudioView;
+  /** 選んでいる文書の id */
+  selected?: string;
+  tabs: { view: StudioView; label: string; href: string }[];
+  /** ビューアまたはエディタ */
+  children?: React.ReactNode;
 }) {
+  const router = useRouter();
+  const pane = useRef<HTMLDivElement>(null);
+  const shown = useRef(`${view} ${selected}`);
+  useEffect(() => {
+    const now = `${view} ${selected}`;
+    if (shown.current === now) return;
+    shown.current = now;
+    // 条へのリンクは、その条まで移動させる
+    if (location.hash) return;
+    // 前の文書を読み進めていた場合や、グラフが下にある狭い画面では、先頭まで戻す
+    const el = pane.current!;
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView();
+  }, [view, selected]);
+  const open = (id: string) =>
+    router.push(items.find((i) => i.id === id)!.studioHref, { scroll: false });
+
   const [query, setQuery] = useState("");
   // 空なら種類で絞り込まない
   const [types, setTypes] = useState<string[]>([]);
@@ -92,41 +125,87 @@ export function Explorer({
         ))}
       </div>
 
-      {visible.length === 0 ? (
-        <p className="mt-8 text-muted">条件に合う概念はありません。</p>
-      ) : (
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <ul className="border-t border-rule">
-            {visible.map((i) => (
-              <li
-                key={i.id}
-                {...hover(i.id)}
-                className={`border-b border-rule px-2 py-3 ${active === i.id ? "bg-surface" : ""}`}
+      <div className="mt-6 grid gap-8 lg:grid-cols-2">
+        <div ref={pane} className="min-w-0">
+          <nav aria-label="左側の表示" className="mb-4 flex flex-wrap items-center gap-2">
+            {tabs.map((t) => (
+              <Link
+                key={t.view}
+                href={t.href}
+                scroll={false}
+                className="chip inline-flex items-center"
+                aria-current={t.view === view ? "page" : undefined}
               >
-                <Link href={i.href} className="link font-medium wrap-anywhere">
-                  {i.title}
-                </Link>
-                <p className="mt-0.5 text-sm text-muted">
-                  {i.type}・{TRUST_LABEL[i.trust]}
-                </p>
-                {i.attention.length > 0 && (
-                  <p className="mt-0.5 text-sm text-attention">
-                    ⚠ {i.attention.join("・")}
-                  </p>
-                )}
-              </li>
+                {t.label}
+              </Link>
             ))}
-          </ul>
+          </nav>
+          {view !== "list" ? (
+            children
+          ) : visible.length === 0 ? (
+            <p className="text-muted">条件に合う概念はありません。</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[34rem] text-left text-sm">
+                <thead className="text-muted">
+                  <tr className="border-b border-rule">
+                    {["題名", "種類", "信頼度", "再確認の期限", "注意"].map((h) => (
+                      <th key={h} scope="col" className="px-2 py-2 font-medium whitespace-nowrap">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((i) => (
+                    <tr
+                      key={i.id}
+                      {...hover(i.id)}
+                      className={`border-b border-rule align-top ${
+                        active === i.id || selected === i.id ? "bg-surface" : ""
+                      }`}
+                    >
+                      <th scope="row" className="min-w-40 px-2 py-2.5 font-medium">
+                        <Link
+                          href={i.href}
+                          className="link"
+                          aria-current={selected === i.id || undefined}
+                          onNavigate={(e) => {
+                            e.preventDefault();
+                            open(i.id);
+                          }}
+                        >
+                          {i.title}
+                        </Link>
+                      </th>
+                      <td className="px-2 py-2.5 whitespace-nowrap">{i.type}</td>
+                      <td className="px-2 py-2.5 whitespace-nowrap">{TRUST_LABEL[i.trust]}</td>
+                      <td className="px-2 py-2.5 whitespace-nowrap tabular-nums">{i.due ?? "—"}</td>
+                      <td className="px-2 py-2.5 text-attention">
+                        {i.attention.length > 0 && `⚠ ${i.attention.join("・")}`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
 
+        {visible.length === 0 ? (
+          <p className="text-muted">グラフに表示する概念はありません。</p>
+        ) : (
           <Graph
             items={visible}
             edges={edges}
             allTypes={allTypes}
             active={active}
+            selected={selected}
             hover={hover}
+            open={open}
           />
-        </div>
-      )}
+        )}
+      </div>
     </>
   );
 }

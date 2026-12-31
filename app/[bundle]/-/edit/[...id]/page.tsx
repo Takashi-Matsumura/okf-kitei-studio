@@ -2,17 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Editor } from "@/components/editor";
+import { EditPane } from "@/components/edit-pane";
 import {
   bundleHref,
   conceptHref,
-  conceptSource,
   EDITABLE,
   listBundles,
   loadBundle,
 } from "@/lib/bundles";
-import { draftOf, fingerprint } from "@/lib/edit";
-import { submitEdit } from "./actions";
 
 type Props = PageProps<"/[bundle]/-/edit/[...id]">;
 
@@ -39,10 +36,8 @@ async function EditView({ params }: Pick<Props, "params">) {
   const name = decodeURIComponent(rawName);
   const id = segments.map(decodeURIComponent).join("/");
   const bundle = loadBundle(name);
-  const source = conceptSource(name, id);
-  if (!bundle || !source) notFound();
-  const { concept, raw } = source;
-  const opened = fingerprint(raw);
+  const concept = bundle?.concepts.find((c) => c.id === id);
+  if (!bundle || !concept) notFound();
 
   return (
     <>
@@ -59,14 +54,7 @@ async function EditView({ params }: Pick<Props, "params">) {
       <p className="mt-1 text-sm text-muted">
         <code>{concept.file}</code>
       </p>
-      {/* ファイルが変わったら、前の入力を残さず作り直す */}
-      <Editor
-        key={opened}
-        draft={draftOf(concept)}
-        types={[...new Set(bundle.concepts.map((c) => c.type))].sort()}
-        cancelHref={conceptHref(name, id)}
-        action={submitEdit.bind(null, name, id, opened)}
-      />
+      <EditPane name={name} bundle={bundle} id={id} from="page" />
     </>
   );
 }

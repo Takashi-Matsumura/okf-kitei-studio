@@ -60,12 +60,18 @@ export function Graph({
   edges,
   allTypes,
   active,
+  selected,
   hover,
+  open,
 }: {
   items: Item[];
   edges: Edge[];
   allTypes: string[];
   active: string | null;
+  /** 左側に表示している文書 */
+  selected?: string;
+  /** 左側に文書を表示する */
+  open: (id: string) => void;
   hover: (id: string) => {
     onMouseEnter: () => void;
     onMouseLeave: () => void;
@@ -130,7 +136,9 @@ export function Graph({
       y: n.y,
       r: n.r,
       label: shorten(n.title),
-      priority: n.depth + (n.id === focus?.id ? 20 : near.has(n.id) ? 10 : 0),
+      priority:
+        n.depth +
+        (n.id === focus?.id ? 20 : near.has(n.id) ? 10 : n.id === selected ? 5 : 0),
     })),
     links,
     WIDTH,
@@ -249,7 +257,7 @@ export function Graph({
   };
 
   return (
-    <figure className="min-w-0 self-start lg:sticky lg:top-4">
+    <figure className="min-w-0 self-start lg:sticky lg:top-[4.5rem]">
       <div
         className="relative overflow-hidden rounded-[var(--radius)] border border-rule"
         role="group"
@@ -323,14 +331,29 @@ export function Graph({
                 key={n.id}
                 href={n.href}
                 aria-label={`${n.title}（${n.type}）`}
+                aria-current={n.id === selected || undefined}
                 {...hover(n.id)}
+                onNavigate={(e) => {
+                  e.preventDefault();
+                  open(n.id);
+                }}
                 onClick={(e) => {
                   // 別タブで開くブラウザの動作はそのまま残す
                   if (e.metaKey || e.ctrlKey) moveToCenter(n);
                 }}
               >
                 <circle cx={n.x} cy={n.y} r={n.r + 4} fill="transparent" />
-                {n.id === centerId && (
+                {n.id === selected && (
+                  <circle
+                    cx={n.x}
+                    cy={n.y}
+                    r={n.r + 6}
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth={3}
+                  />
+                )}
+                {n.id === centerId && n.id !== selected && (
                   <circle
                     cx={n.x}
                     cy={n.y}
@@ -365,7 +388,7 @@ export function Graph({
           <g pointerEvents="none" aria-hidden="true">
             {nodes.map((n) => {
               const label = labels.get(n.id)!;
-              if (label.hidden && n.id !== focus?.id) return null;
+              if (label.hidden && n.id !== focus?.id && n.id !== selected) return null;
               return (
                 <text
                   key={n.id}
@@ -373,6 +396,7 @@ export function Graph({
                   y={label.y}
                   textAnchor={label.anchor}
                   fontSize={LABEL_SIZE}
+                  fontWeight={n.id === selected ? 700 : undefined}
                   fill="var(--color-ink)"
                   stroke="var(--color-paper)"
                   strokeWidth={4}
@@ -414,13 +438,13 @@ export function Graph({
         ) : (
           <>
             <span className="pointer-coarse:hidden">
-              {"ドラッグで回転、Shift + ドラッグで移動、"}
+              {"クリックで左側に内容を表示。ドラッグで回転、Shift + ドラッグで移動、"}
               {"Ctrl / ⌘ + ホイール（トラックパッドはピンチ）で拡大。"}
               {"グラフを選ぶと、矢印キー、Shift + 矢印キー、＋ / − でも操作できます。"}
               {"⌘ / Ctrl + クリックで、別タブで開いてその文書を中央に置きます。"}
             </span>
             <span className="hidden pointer-coarse:inline">
-              1本指で左右に回転、2本指で拡大と移動。
+              点を選ぶと内容を表示。1本指で左右に回転、2本指で拡大と移動。
             </span>
             {"手前ほど大きく濃く表示します。"}
             アイコンは種類（上のボタンと同じ）、矢印は参照の向き。
