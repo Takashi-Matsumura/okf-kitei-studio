@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { TypeIcon } from "@/components/type-icon";
+import { initialView } from "@/lib/initial-view";
 import { LABEL_SIZE, placeLabels, shorten } from "@/lib/label-placement";
 import type { Point, Point3 } from "@/lib/layout";
 import type { Edge, Trust } from "@/lib/okf";
 import {
   between,
   centerOn,
-  INITIAL_VIEW,
   nodeRadius,
   pan,
   pinch,
@@ -85,17 +85,17 @@ export function Graph({
   /** グラフの上に置く、描く範囲の切り替え */
   toolbar?: React.ReactNode;
 }) {
-  const [view, setView] = useState(INITIAL_VIEW);
+  const [view, setView] = useState(() => initialView(items, edges, WIDTH, HEIGHT));
   // ドラッグ中は名前を置く側を固定する
   const [held, setHeld] = useState<Map<string, number>>();
   const [centerId, setCenterId] = useState<string | null>(null);
-  // 描く文書が変わると点の位置も変わるので、向きだけを残して全体が見える状態に戻す
+  // 描く文書が変わると点の位置も変わるので、全体と名前が見やすい状態に戻す
   const scope = items.map((i) => i.id).join(" ");
   const [drawnScope, setDrawnScope] = useState(scope);
   if (drawnScope !== scope) {
     setDrawnScope(scope);
     setCenterId(null);
-    setView((v) => ({ ...INITIAL_VIEW, yaw: v.yaw, pitch: v.pitch }));
+    setView(initialView(items, edges, WIDTH, HEIGHT));
   }
   const svg = useRef<SVGSVGElement>(null);
   const frame = useRef(0);
@@ -175,7 +175,7 @@ export function Graph({
     cancelAnimationFrame(frame.current);
     setHeld(undefined);
     setCenterId(null);
-    setView(INITIAL_VIEW);
+    setView(initialView(items, edges, WIDTH, HEIGHT));
   };
   /** どこへ動いたか追えるよう、少しずつ中央へ寄せる */
   const moveToCenter = (item: Item) => {

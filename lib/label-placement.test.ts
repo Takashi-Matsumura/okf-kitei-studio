@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { groupByCategory, neighborsOf } from "./category.ts";
+import { initialView } from "./initial-view.ts";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
 import { fit, layoutGraph, type Point3 } from "./layout.ts";
 import { categoryOf, type Edge, loadBundleFrom } from "./okf.ts";
@@ -96,7 +97,9 @@ test("つながる文書だけの表示では、ほとんどの名前が表示�
 
 for (const s of [overview, acme]) {
   test(`${s.name}: 最初の向きでは、すべての名前が枠内に表示される`, () => {
-    for (const { hidden, box } of place(s)) {
+    const items = s.items.map((i) => ({ ...i, position: s.positions[i.id] }));
+    const view = initialView(items, s.edges, WIDTH, HEIGHT);
+    for (const { hidden, box } of place(s, view)) {
       assert.equal(hidden, false);
       assert.ok(box.x1 >= 0 && box.y1 >= 0 && box.x2 <= WIDTH && box.y2 <= HEIGHT);
     }

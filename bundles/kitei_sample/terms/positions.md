@@ -4,7 +4,7 @@ title: 役職
 description: 本部長、副本部長、部長、課長の順序と役割の違いと、決めること（案）。
 tags: [人事, 用語, 役職]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:08:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 役職
 x-sample-relations:
@@ -25,6 +25,7 @@ x-sample-relations:
   - { to: contract-employee.md, type: 用語 }
   - { to: department-head.md, type: 参考 }
   - { to: ../rules/authority.md, type: 参考 }
+  - { to: ../rules/managers.md, type: 参考 }
   - { to: ../rules/travel-expenses.md, type: 参考 }
 ---
 
@@ -60,7 +61,7 @@ x-sample-relations:
 | 1 | 副本部長を、すべての本部に置くか | 必要な本部だけに置く |
 | 2 | 本部長と副本部長は、いくらまで決裁できるか | 未定。[職務権限規程](../rules/authority.md#approvers)の決裁者に、どちらも載っていない |
 | 3 | 兼務をどこまで認めるか | 取締役が本部長を兼ねることは認め、部長まで兼ねることは原則として認めない。欠員を補う兼務は、後任が決まるまでの間だけ認める。詳しくは[兼務](concurrent-posts.md)にまとめている |
-| 4 | 「管理職」はどの役職からか | 課長以上とする。[出張旅費規程](../rules/travel-expenses.md#lodging)は一般社員と管理職で宿泊費の上限を分けているので、間に隙間を作らない |
+| 4 | 「管理職」はどの役職からか | 課長以上とする（[管理職規程（案）](../rules/managers.md#scope)）。[出張旅費規程](../rules/travel-expenses.md#lodging)は一般社員と管理職で宿泊費の上限を分けているので、間に隙間を作らない |
 | 5 | 課長以上の人にとっての「所属長」はだれか | 1つ上の組織の長とする。今の[所属長](department-head.md)の定義では決まらないため、[見直しを提案](superior.md#proposal)している |
 
 # 間違えやすい点

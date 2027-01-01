@@ -4,7 +4,7 @@ title: 等級
 description: 社員の能力と、期待する役割の段階。3種類の違いと、決めること（案）。
 tags: [人事, 用語, 等級]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:08:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 等級
 x-sample-relations:
@@ -16,6 +16,8 @@ x-sample-relations:
   - { to: general-employee.md, type: 参考 }
   - { to: contract-employee.md, type: 参考 }
   - { to: ../rules/travel-expenses.md, type: 参考 }
+  - { to: ../rules/grade-system.md, type: 参考 }
+  - { to: ../rules/managers.md, type: 参考 }
 ---
 
 # この文書の位置づけ
@@ -53,10 +55,10 @@ x-sample-relations:
 
 | 番号 | 論点 | この案での置き方 |
 |---|---|---|
-| 1 | 管理職等級と専門職等級のどちらに進むかを、だれが、いつ決めるか | 本人の希望を聞き、会社が決める。時期と決める人は未定 |
-| 2 | 進んだあとに、もう一方へ移る条件は何か | 未定 |
+| 1 | 管理職等級と専門職等級のどちらに進むかを、だれが、いつ決めるか | 本人の希望を聞き、社長が決める。時期は毎年7月1日とする（[等級制度規程（案）](../rules/grade-system.md#decision)） |
+| 2 | 進んだあとに、もう一方へ移る条件は何か | 本人の希望または同意があるときに、同じ数字の等級へ移る（[等級制度規程（案）](../rules/grade-system.md#track)） |
 | 3 | 役職に就いていない専門職等級の人を、「一般社員」と呼ぶか | 未定。今の[一般社員](general-employee.md)の定義では、役職がなければ専門3級の人も一般社員になる |
 | 4 | 専門職等級の人の、宿泊費の上限はいくらか | 未定。[出張旅費規程](../rules/travel-expenses.md#lodging)の区分は、一般社員と管理職だけである |
-| 5 | 「管理職」を、役職で決めるか、等級で決めるか | 未定。役職で決めると、管理職等級でも役職のない人は、管理職に含まれない |
+| 5 | 「管理職」を、役職で決めるか、等級で決めるか | 役職で決める。管理職等級でも役職のない人は、管理職に含まれない（[管理職規程（案）](../rules/managers.md#scope)） |
 | 6 | 役職を外れたとき、等級は変わるか | 変わらない |
 | 7 | 契約社員に、等級を付けるか | 付けない。役職に就く[再雇用の契約社員](contract-employee.md#kinds)の扱いは未定 |

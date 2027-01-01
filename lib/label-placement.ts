@@ -110,11 +110,15 @@ export function placeLabels(
 ): Map<string, Label> {
   const at = new Map(nodes.map((n) => [n.id, n]));
   const lines = edges.map((e) => [at.get(e.from)!, at.get(e.to)!]);
+  const inside = ({ x1, y1, x2, y2 }: Box) => x1 >= 0 && y1 >= 0 && x2 <= width && y2 <= height;
   // 名前どうしの重なり以外は途中で変わらないので、先に計算しておく
   const options = nodes.map((n) => {
     const all = candidates(n);
     const keep = held?.get(n.id);
-    return (keep === undefined ? all : [all[keep]]).map((label) => {
+    // 枠の中に置ける候補があれば、枠からはみ出す候補は使わない
+    const fits = all.filter((c) => inside(c.box));
+    const usable = keep !== undefined ? [all[keep]] : fits.length > 0 ? fits : all;
+    return usable.map((label) => {
       const { box } = label;
       const outside =
         Math.max(0, -box.x1) +
@@ -160,7 +164,6 @@ export function placeLabels(
     placed.some((b) => overlap(box, b) > 0) ||
     // 点の角をかすめる程度なら読めるので残す
     nodes.some((o) => o !== n && overlap(box, nodeBox(o)) > o.r * o.r);
-  const inside = ({ x1, y1, x2, y2 }: Box) => x1 >= 0 && y1 >= 0 && x2 <= width && y2 <= height;
   const order = nodes
     .map((n, i) => ({ n, own: options[i], label: chosen[i].label }))
     .sort((a, b) => b.n.priority - a.n.priority);
