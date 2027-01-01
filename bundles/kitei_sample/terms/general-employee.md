@@ -4,11 +4,12 @@ title: 一般社員
 description: 役職に就いていない社員（案）。
 tags: [人事, 用語, 役職]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T01:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 役職
 x-sample-relations:
   - { to: positions.md, type: 用語 }
+  - { to: grades.md, type: 参考 }
   - { to: employee.md, type: 用語 }
   - { to: worker.md, type: 参考 }
   - { to: employment-types.md, type: 参考 }
@@ -34,3 +35,5 @@ x-sample-relations:
 # まだ決まっていないこと
 
 「社員」を正社員だけとするか。論点は、[雇用区分](employment-types.md#open-issues)にまとめている。
+
+役職のない専門職等級の人を、一般社員と呼ぶか。論点は、[等級](grades.md#open-issues)にまとめている。
