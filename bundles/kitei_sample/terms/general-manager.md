@@ -4,13 +4,14 @@ title: 本部長
 description: 本部の責任者。本部の方針と目標を決め、結果に責任を負う（案）。
 tags: [人事, 用語, 役職]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T01:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 役職
 x-sample-relations:
   - { to: officers.md, type: 用語 }
   - { to: officer-in-charge.md, type: 用語 }
   - { to: positions.md, type: 参考 }
+  - { to: management-grade.md, type: 用語 }
   - { to: deputy-general-manager.md, type: 参考 }
   - { to: director.md, type: 参考 }
   - { to: ../rules/authority.md, type: 参考 }
@@ -32,6 +33,10 @@ x-sample-relations:
 - 役員は会社全体の経営に責任を負う。本部長が責任を負うのは、自分の本部である。
 - [部長](director.md)は1つの部に責任を負う。本部長は、複数の部の優先順位を決める。
 - [副本部長](deputy-general-manager.md)に仕事を任せても、本部の結果に対する責任は本部長に残る。
+
+# 等級
+
+本部長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理3級である。
 
 # まだ決まっていないこと
 

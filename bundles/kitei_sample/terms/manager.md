@@ -4,13 +4,14 @@ title: 課長
 description: 課の責任者。仕事を割り振り、課員を指導する（案）。
 tags: [人事, 用語, 役職]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T01:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 役職
 x-sample-relations:
   - { to: director.md, type: 用語 }
   - { to: department-head.md, type: 参考 }
   - { to: positions.md, type: 参考 }
+  - { to: management-grade.md, type: 用語 }
   - { to: ../rules/authority.md, type: 参考 }
 ---
 
@@ -33,6 +34,10 @@ x-sample-relations:
 # 決裁
 
 決裁できる金額は、[職務権限規程](../rules/authority.md#approvers)による。
+
+# 等級
+
+課長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理1級である。
 
 # まだ決まっていないこと
 

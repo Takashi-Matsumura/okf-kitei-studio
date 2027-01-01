@@ -57,6 +57,8 @@ test("記録しても確認済みにならないときや、コメントが消�
 });
 
 test("同梱のすべての文書に、確認を記録できる", () => {
+  // サンプルの最後の更新より後の日時にする
+  const at = Date.UTC(2027, 0, 2);
   for (const name of ["acme_retail", "kitei_sample"]) {
     const root = path.join("bundles", name);
     for (const c of loadBundleFrom(root).concepts) {

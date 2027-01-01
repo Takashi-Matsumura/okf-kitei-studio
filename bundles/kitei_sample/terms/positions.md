@@ -4,7 +4,7 @@ title: 役職
 description: 本部長、副本部長、部長、課長の順序と役割の違いと、決めること（案）。
 tags: [人事, 用語, 役職]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T01:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:00:00Z" }
 x-sample-owner: 人事部
 x-sample-category: 役職
 x-sample-relations:
@@ -16,6 +16,8 @@ x-sample-relations:
   - { to: officers.md, type: 用語 }
   - { to: officer-in-charge.md, type: 用語 }
   - { to: organization.md, type: 用語 }
+  - { to: grades.md, type: 参考 }
+  - { to: management-grade.md, type: 用語 }
   - { to: general-employee.md, type: 参考 }
   - { to: superior.md, type: 参考 }
   - { to: employment-types.md, type: 用語 }
@@ -35,6 +37,8 @@ x-sample-relations:
 組織を率いる職、またはそれを補佐する職として、会社が[社員](employee.md)または[再雇用の契約社員](contract-employee.md#kinds)に命じるものをいう。登用前の契約社員、パート、アルバイトには命じない。取締役が兼ねることもある（[兼務](concurrent-posts.md)）。上位から、本部長、副本部長、部長、課長とする。本部長の上位は、[役員](officers.md)だけとする。
 
 副本部長は本部長の補佐であり、部長の上司ではない。部長の上司は本部長とする。
+
+役職に就く社員の等級は、[管理職等級](management-grade.md)とする。専門職等級の社員が役職に就くときは、管理職等級に移る。取締役と、再雇用の契約社員には、この決まりをあてはめない。
 
 役職に就いていない社員は、[一般社員](general-employee.md)という。「社員」の範囲は、[雇用区分](employment-types.md)で定める。
 
@@ -60,6 +64,8 @@ x-sample-relations:
 | 5 | 課長以上の人にとっての「所属長」はだれか | 1つ上の組織の長とする。今の[所属長](department-head.md)の定義では決まらないため、[見直しを提案](superior.md#proposal)している |
 
 # 間違えやすい点
+
+役職と[等級](grades.md#positions)は別のものである。役職は組織の中で受け持つ席、等級は本人の能力と期待する役割の段階を表す。
 
 役職の権限と責任は、雇用区分によって変わらない。再雇用の契約社員が部長であれば、部長として決裁し、管理職として扱う。
 

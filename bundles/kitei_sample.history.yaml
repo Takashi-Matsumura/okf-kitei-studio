@@ -242,3 +242,68 @@
         now: |
           ## 2027-01-01
           * **Creation**: [役職](terms/positions.md)と、本部長、副本部長、部長、課長の定義の案を追加。[一般社員](terms/general-employee.md)の定義と、[上司・上長・所属長の使い分け](terms/superior.md#usage)、[雇用区分](terms/employment-types.md)、[役員](terms/officers.md)、[組織](terms/organization.md)、[兼務](terms/concurrent-posts.md)の案も追加。用語にカテゴリを付けた。人の確認は未実施。
+
+- at: "2027-01-01T16:05:00+09:00"
+  author: ai-assistant
+  message: 等級（一般社員、管理職、専門職）の定義の案を追加（人の確認は未実施）
+  new: [terms/grades.md, terms/general-grade.md, terms/management-grade.md, terms/specialist-grade.md]
+  edit:
+    terms/employee.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "\n社員は全員、能力と期待する役割の段階を示す[等級](grades.md)を持つ。\n"
+      - was: ""
+        now: "  - { to: grades.md, type: 参考 }\n"
+    terms/general-employee.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: "「社員」を正社員だけとするか。論点は、[雇用区分](employment-types.md#open-issues)にまとめている。"
+        now: "「社員」を正社員だけとするか。論点は、[雇用区分](employment-types.md#open-issues)にまとめている。\n\n役職のない専門職等級の人を、一般社員と呼ぶか。論点は、[等級](grades.md#open-issues)にまとめている。"
+      - was: ""
+        now: "  - { to: grades.md, type: 参考 }\n"
+    terms/positions.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "役職と[等級](grades.md#positions)は別のものである。役職は組織の中で受け持つ席、等級は本人の能力と期待する役割の段階を表す。\n\n"
+      - was: ""
+        now: "  - { to: grades.md, type: 参考 }\n  - { to: management-grade.md, type: 用語 }\n"
+      - was: ""
+        now: "役職に就く社員の等級は、[管理職等級](management-grade.md)とする。専門職等級の社員が役職に就くときは、管理職等級に移る。取締役と、再雇用の契約社員には、この決まりをあてはめない。\n\n"
+    terms/general-manager.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "# 等級\n\n本部長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理3級である。\n\n"
+      - was: ""
+        now: "  - { to: management-grade.md, type: 用語 }\n"
+    terms/deputy-general-manager.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "# 等級\n\n副本部長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理3級である。\n\n"
+      - was: ""
+        now: "  - { to: management-grade.md, type: 用語 }\n"
+    terms/director.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "# 等級\n\n部長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理2級である。\n\n"
+      - was: ""
+        now: "  - { to: management-grade.md, type: 用語 }\n"
+    terms/manager.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T01:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+      - was: ""
+        now: "# 等級\n\n課長に就く社員は、[管理職等級](management-grade.md#levels)とする。目安は管理1級である。\n\n"
+      - was: ""
+        now: "  - { to: management-grade.md, type: 用語 }\n"
+    index.md:
+      - was: ""
+        now: "* [等級](terms/grades.md) - 社員の段階。3種類の違い、役職との違い、決めること（案）。\n* [一般社員等級](terms/general-grade.md) - 入社して最初に持つ等級（案）。\n* [管理職等級](terms/management-grade.md) - 人と組織を率いる社員の等級（案）。\n* [専門職等級](terms/specialist-grade.md) - 専門の力で成果を出す社員の等級（案）。\n"
+      - was: "役職、雇用区分、出張"
+        now: "役職、等級、雇用区分、出張"
+    log.md:
+      - was: ""
+        now: "* **Creation**: [等級](terms/grades.md)と、一般社員等級、管理職等級、専門職等級の定義の案を追加。人の確認は未実施。\n"
