@@ -11,6 +11,7 @@ const ids = (xs: { concept: { id: string } }[]) => xs.map((x) => x.concept.id).s
 test("「所属長」を直接参照する概念を、条文とともに挙げる", () => {
   const r = impact.of("terms/department-head");
   assert.deepEqual(ids(r.direct), [
+    "duties/organization-list",
     "faq/hotel-limit",
     "procedures/approval-request",
     "procedures/business-trip",
@@ -19,6 +20,7 @@ test("「所属長」を直接参照する概念を、条文とともに挙げ�
     "rules/rule-management",
     "rules/travel-expenses",
     "rules/work-rules",
+    "terms/affiliation",
     "terms/manager",
     "terms/organization",
     "terms/positions",
@@ -92,7 +94,7 @@ test("参照の種類で間接参照を絞り込む", () => {
   assert.deepEqual(impact.count("procedures/approval-request"), {
     direct: 1,
     indirect: 0,
-    before: 54,
+    before: 59,
   });
   assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
     "faq/evaluation-and-pay",

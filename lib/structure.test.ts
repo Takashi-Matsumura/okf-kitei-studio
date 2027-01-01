@@ -49,7 +49,7 @@ test("規程サンプル: 制度、規程、手順の順につながる", () => 
   assert.deepEqual(parents["rules/pay"], ["systems/personnel"]);
   assert.deepEqual(parents["procedures/evaluation"], ["rules/evaluation", "rules/grade-system"]);
   assert.deepEqual(parents["faq/evaluation-and-pay"], ["rules/pay", "rules/bonus"]);
-  assert.deepEqual(parents["duties/posts"], ["systems/roles-and-decisions"]);
+  assert.deepEqual(parents["duties/posts"], ["rules/organization"]);
   // 規程どうしの「根拠」は、上下とみなさない
   assert.deepEqual(parents["rules/generative-ai-draft"], []);
   // 確認済みの規程は、制度に書かれた「下位」からつながる

@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 * **Creation**: [人事制度](systems/personnel.md)、[分担と決裁の制度](systems/roles-and-decisions.md)、[経費の制度](systems/expenses.md)、[業務分掌](duties/departments.md)、[職務分掌](duties/posts.md)と、用語の[制度](terms/system.md)、[分掌](terms/division-of-duties.md)の案を追加。人事の規程の案を、人事制度とつないだ。人の確認は未実施。
+* **Creation**: [組織規程](rules/organization.md)、[組織の一覧](duties/organization-list.md)と、用語の[所属](terms/affiliation.md)、[異動](terms/transfer.md)、[会議体](terms/meeting-body.md)の案を追加。分掌を組織規程の別表とし、[組織](terms/organization.md)に人とのつながりを加えた。人の確認は未実施。
 
 ## 2027-01-01
 * **Creation**: [役職](terms/positions.md)と、本部長、副本部長、部長、課長の定義の案を追加。[一般社員](terms/general-employee.md)の定義と、[上司・上長・所属長の使い分け](terms/superior.md#usage)、[雇用区分](terms/employment-types.md)、[役員](terms/officers.md)、[組織](terms/organization.md)、[兼務](terms/concurrent-posts.md)の案も追加。用語にカテゴリを付けた。人の確認は未実施。

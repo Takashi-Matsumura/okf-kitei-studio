@@ -31,13 +31,14 @@ test("残り日数は日本時間の日付で数える", () => {
 test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => {
   const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
   const items = reviewItems(b.concepts, now);
-  assert.equal(items.length, 57);
+  assert.equal(items.length, 62);
   assert.ok(!items.some((i) => i.id === "rules/travel-expenses-2023"));
   assert.equal(items[0].id, "rules/information-security");
   assert.equal(items[0].owner, "情報システム部");
   // 期限のない案は、最後にまとまる
-  assert.deepEqual(items.slice(-45).map((i) => i.id).sort(), [
+  assert.deepEqual(items.slice(-50).map((i) => i.id).sort(), [
     "duties/departments",
+    "duties/organization-list",
     "duties/posts",
     "faq/evaluation-and-pay",
     "procedures/evaluation",
@@ -47,10 +48,12 @@ test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => 
     "rules/generative-ai-draft",
     "rules/grade-system",
     "rules/managers",
+    "rules/organization",
     "rules/pay",
     "systems/expenses",
     "systems/personnel",
     "systems/roles-and-decisions",
+    "terms/affiliation",
     "terms/auditor",
     "terms/board-director",
     "terms/chairperson",
@@ -68,6 +71,7 @@ test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => 
     "terms/management-grade",
     "terms/manager",
     "terms/managing-director",
+    "terms/meeting-body",
     "terms/officer-in-charge",
     "terms/officers",
     "terms/organization",
@@ -81,6 +85,7 @@ test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => 
     "terms/superior",
     "terms/system",
     "terms/temporary-worker",
+    "terms/transfer",
     "terms/worker",
   ]);
 });

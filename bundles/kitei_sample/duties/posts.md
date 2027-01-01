@@ -4,10 +4,10 @@ title: 職務分掌（案）
 description: 支出、規程、情報の事故について、どの役職がどの段階を受け持つかの案。まだ効力はない。
 tags: [総務, 分掌, 役職, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
 x-sample-owner: 総務部
 x-sample-relations:
-  - { to: ../systems/roles-and-decisions.md, type: 上位 }
+  - { to: ../rules/organization.md, type: 上位 }
   - { to: ../terms/division-of-duties.md, type: 用語 }
   - { to: ../terms/positions.md, type: 用語 }
   - { to: ../terms/general-employee.md, type: 用語 }
@@ -22,7 +22,7 @@ x-sample-relations:
 
 # この文書の位置づけ
 
-架空の会社で検討している案の例であり、効力はない。[規程の別表](../systems/roles-and-decisions.md#schedule)とする。[分担と決裁の制度（案）](../systems/roles-and-decisions.md)のうち、[役職](../terms/positions.md)ごとの[分掌](../terms/division-of-duties.md)を示す。部ごとの分担は、[業務分掌（案）](departments.md)に示す。
+架空の会社で検討している案の例であり、効力はない。[組織規程（案）](../rules/organization.md#schedules)の別表とする。[役職](../terms/positions.md)ごとの[分掌](../terms/division-of-duties.md)を示す。部ごとの分担は、[業務分掌（案）](departments.md)に示す。
 
 どの管理職にも共通する役割は、[管理職規程（案）](../rules/managers.md#duties)に書く。ここには、仕事ごとの分担だけを書く。
 

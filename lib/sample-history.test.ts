@@ -52,7 +52,7 @@ test("サンプルを取り込むと更新記録が Git に入り、最後の内
   const repo = path.join(store.repo, "kitei_sample");
   assert.deepEqual(listFiles(repo), [...current.keys()]);
   for (const [f, text] of current) assert.equal(fs.readFileSync(path.join(repo, f), "utf8"), text, f);
-  assert.equal(history(store.repo, "kitei_sample").length, 19);
+  assert.equal(history(store.repo, "kitei_sample").length, 20);
   const travel = history(store.repo, "kitei_sample/rules/travel-expenses.md");
   assert.deepEqual(travel.map((c) => c.author), ["suzuki", "yamada", "yamada"]);
   const lines = diffOf(store.repo, travel[1].rev, "kitei_sample/rules/travel-expenses.md");
@@ -60,5 +60,5 @@ test("サンプルを取り込むと更新記録が Git に入り、最後の内
   assert.ok(lines.some((l) => l.kind === "add" && l.text === "| 一般社員 | 13,000円 | 11,000円 |"));
   // 取り込み直しても、記録は増えない
   assert.deepEqual(importFolder(store, "kitei_sample", root), { added: 0, updated: 0, removed: 0, conflicts: [] });
-  assert.equal(history(store.repo, "kitei_sample").length, 19);
+  assert.equal(history(store.repo, "kitei_sample").length, 20);
 });

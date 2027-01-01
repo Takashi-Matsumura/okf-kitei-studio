@@ -489,3 +489,86 @@
     log.md:
       - was: ""
         now: "## 2027-01-02\n* **Creation**: [人事制度](systems/personnel.md)、[分担と決裁の制度](systems/roles-and-decisions.md)、[経費の制度](systems/expenses.md)、[業務分掌](duties/departments.md)、[職務分掌](duties/posts.md)と、用語の[制度](terms/system.md)、[分掌](terms/division-of-duties.md)の案を追加。人事の規程の案を、人事制度とつないだ。人の確認は未実施。\n\n"
+
+- at: "2027-01-02T05:45:00+09:00"
+  author: ai-assistant
+  message: 組織規程と組織の一覧、所属・異動・会議体の案を追加し、分掌を別表とする（人の確認は未実施）
+  new:
+    - rules/organization.md
+    - duties/organization-list.md
+    - terms/affiliation.md
+    - terms/transfer.md
+    - terms/meeting-body.md
+  edit:
+    terms/organization.md:
+      - was: "at: \"2027-01-01T01:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: ""
+        now: "  - { to: affiliation.md, type: 用語 }\n  - { to: meeting-body.md, type: 参考 }\n  - { to: ../rules/organization.md, type: 根拠 }\n  - { to: ../duties/organization-list.md, type: 参考 }\n"
+      - was: "仕事を分担するために会社が置く、本部、部、課をいう。"
+        now: "仕事を分担するために会社が置く、本部、部、課をいう。設置と廃止は[組織規程（案）](../rules/organization.md#establishment)で定め、今ある組織は[組織の一覧（案）](../duties/organization-list.md)に示す。委員会やプロジェクトは、[会議体](meeting-body.md)といい、組織に含めない。"
+      - was: ""
+        now: "# 人とのつながり <a id=\"people\"></a>\n\n組織は、人が[所属](affiliation.md)して、はじめて働く。従業員は必ず1つの課に、課のない部ではその部に所属する。\n\n組織と人は、別々に変わる。人が異動しても組織は残り、組織がなくなっても、人はほかの組織に移って働き続ける。そのため、規程には個人の名前ではなく、「人事部」「所属長」のように、組織や立場で書く。\n\n"
+      - was: "| 1 | どの部が、どの本部に属するか | 未定。規程に出てくる総務部、人事部、経理部、情報システム部が、どの本部に属するかは書かれていない |\n| 2 | 「主管部署の所属長」とはだれか | 部長とする。[規程管理規程](../rules/rule-management.md#decision)にあるが、所属長は人から見た上の立場を指す言葉で、部署に対して使うと課長か部長かが決まらない |\n| 3 | 本部、部、課を新しく作るとき、だれが決めるか | 未定 |\n"
+        now: "| 1 | 「主管部署の所属長」とはだれか | 部長とする。[規程管理規程](../rules/rule-management.md#decision)にあるが、所属長は人から見た上の立場を指す言葉で、部署に対して使うと課長か部長かが決まらない |\n"
+    duties/departments.md:
+      - was: "at: \"2027-01-01T20:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: "総務部、人事部、経理部、情報システム部が受け持つ仕事の案。"
+        now: "それぞれの部が受け持つ仕事の案。"
+      - was: "  - { to: ../systems/roles-and-decisions.md, type: 上位 }\n"
+        now: "  - { to: ../rules/organization.md, type: 上位 }\n  - { to: organization-list.md, type: 参考 }\n"
+      - was: "[規程の別表](../systems/roles-and-decisions.md#schedule)とする。[分担と決裁の制度（案）](../systems/roles-and-decisions.md)のうち、[組織]"
+        now: "[組織規程（案）](../rules/organization.md#schedules)の別表とする。[組織]"
+      - was: "ごとの[分掌](../terms/division-of-duties.md)を示す。"
+        now: "ごとの[分掌](../terms/division-of-duties.md)を示す。部が属する本部は、[組織の一覧（案）](organization-list.md)に示す。"
+      - was: ""
+        now: "| 営業部 | 得意先への提案、見積もり、受注 | なし |\n| 営業企画部 | 販売の計画、売上の分析 | なし |\n| 仕入部 | 仕入先の選定、発注 | [職務権限規程](../rules/authority.md#approvers) |\n| 物流部 | 商品の保管、配送の手配 | なし |\n"
+      - was: ""
+        now: "| 商品の仕入れ | 仕入部（発注） | 物流部（受け取りと数の確認）、経理部（支払い） |\n"
+      - was: "| 1 | 営業や製造など、事業を行う部の仕事を、どう書くか | 未定。今のサンプルには、管理を行う4つの部しか出てこない |\n| 2 | 課ごと"
+        now: "| 1 | 課ごと"
+      - was: "| 3 | どの部にも"
+        now: "| 2 | どの部にも"
+    duties/posts.md:
+      - was: "at: \"2027-01-01T20:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: "  - { to: ../systems/roles-and-decisions.md, type: 上位 }\n"
+        now: "  - { to: ../rules/organization.md, type: 上位 }\n"
+      - was: "[規程の別表](../systems/roles-and-decisions.md#schedule)とする。[分担と決裁の制度（案）](../systems/roles-and-decisions.md)のうち、[役職]"
+        now: "[組織規程（案）](../rules/organization.md#schedules)の別表とする。[役職]"
+    systems/roles-and-decisions.md:
+      - was: "at: \"2027-01-01T20:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: ""
+        now: "  - { to: ../rules/organization.md, type: 参考 }\n  - { to: ../duties/organization-list.md, type: 参考 }\n"
+      - was: "があるか | 未作成。組織規程にあたるものがない |"
+        now: "があり、人がどう所属するか | [組織規程（案）](../rules/organization.md)、[組織の一覧（案）](../duties/organization-list.md) |"
+      - was: "業務分掌と職務分掌は、規程の別表とする。"
+        now: "組織の一覧、業務分掌、職務分掌は、[組織規程（案）](../rules/organization.md#schedules)の別表とする。"
+      - was: "| 1 | 分掌を、どの規程の別表にするか | 組織規程を新しく作り、その別表にする。組織の設置と廃止も、組織規程で定める |\n| 2 | 規程管理"
+        now: "| 1 | 規程管理"
+    systems/personnel.md:
+      - was: "at: \"2027-01-01T20:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: "| 2 | 採用、育成、異動を、人事制度に含めるか | 未定。今は、もとになる規程がない |"
+        now: "| 2 | 採用と育成を、人事制度に含めるか | 未定。今は、もとになる規程がない。[異動](../terms/transfer.md)は、[組織規程（案）](../rules/organization.md#transfer)で定める |"
+      - was: ""
+        now: "  - { to: ../terms/transfer.md, type: 用語 }\n  - { to: ../rules/organization.md, type: 参考 }\n"
+    terms/division-of-duties.md:
+      - was: "at: \"2027-01-01T20:00:00Z\" }"
+        now: "at: \"2027-01-01T20:40:00Z\" }"
+      - was: "この規程集では、[規程の別表](../systems/roles-and-decisions.md#schedule)とする。"
+        now: "この規程集では、[組織規程（案）](../rules/organization.md#schedules)の別表とする。"
+      - was: ""
+        now: "  - { to: ../rules/organization.md, type: 参考 }\n"
+    index.md:
+      - was: ""
+        now: "* [組織規程（案）](rules/organization.md) - 組織の種類、設置と廃止、所属と異動、会議体。\n"
+      - was: ""
+        now: "* [組織の一覧（案）](duties/organization-list.md) - 架空の会社の本部、部、課。\n"
+      - was: ""
+        now: "* [所属](terms/affiliation.md) - 人がどの組織の一員か。役職、兼務との違い（案）。\n* [異動](terms/transfer.md) - 所属する組織が変わること（案）。\n* [会議体](terms/meeting-body.md) - 委員会やプロジェクト。組織との違い（案）。\n"
+    log.md:
+      - was: ""
+        now: "* **Creation**: [組織規程](rules/organization.md)、[組織の一覧](duties/organization-list.md)と、用語の[所属](terms/affiliation.md)、[異動](terms/transfer.md)、[会議体](terms/meeting-body.md)の案を追加。分掌を組織規程の別表とし、[組織](terms/organization.md)に人とのつながりを加えた。人の確認は未実施。\n"
