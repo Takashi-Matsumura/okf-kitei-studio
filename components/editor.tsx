@@ -179,7 +179,7 @@ export function Editor({
   );
 }
 
-function Field({
+export function Field({
   label,
   note,
   children,

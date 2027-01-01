@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ConceptBody } from "@/components/concept-body";
-import { formatTime } from "@/components/concept-detail";
 import {
   conceptSource,
   docHref,
@@ -14,10 +13,11 @@ import {
   type Screen,
   store,
 } from "@/lib/bundles";
-import { applyEdit, type Draft, fingerprint } from "@/lib/edit";
+import { applyEdit, applyVerify, type Draft, fingerprint } from "@/lib/edit";
 import { linkResolver, readBundle } from "@/lib/okf";
 import { isLocalHost } from "@/lib/request";
 import { saveFile } from "@/lib/store";
+import { formatTime } from "@/lib/time";
 
 export type EditState = {
   error?: string;
@@ -28,7 +28,7 @@ export type EditState = {
 
 const STALE = {
   error:
-    "編集を始めたあとに、文書が変更されました。上書きを避けるため、処理を止めました。必要な部分を控えてから、ページを読み込み直してください。",
+    "画面を開いたあとに、文書が変更されました。上書きを避けるため、処理を止めました。必要な部分を控えてから、ページを読み込み直してください。",
 };
 
 const textOf = (form: FormData, key: string) => {
@@ -174,4 +174,42 @@ export async function submitRestore(
   });
   if (failed) return failed;
   redirect(historyHref(name, id));
+}
+
+/** 文書の内容を人が確かめたことを記録する。本文は変えない */
+export async function submitVerify(
+  name: string,
+  id: string,
+  opened: string,
+  from: Screen,
+  _: EditState,
+  form: FormData,
+): Promise<EditState> {
+  const refused = await refusal();
+  if (refused) return refused;
+  const checker = textOf(form, "checker").trim();
+  const comment = textOf(form, "comment").trim();
+  if (!checker) return { error: "確認者の名前を入力してください。" };
+  if (comment.length > 200 || /\p{Cc}/u.test(comment)) {
+    return { error: "コメントは、改行なしの200文字以内で入力してください。" };
+  }
+  const source = conceptSource(name, id);
+  if (!source) return { error: "文書が見つかりません。移動または削除された可能性があります。" };
+  const { concept, raw } = source;
+  // 確認者が見た内容と、記録を付ける内容が同じ場合だけ受け付ける
+  if (fingerprint(raw) !== opened) return STALE;
+  const at = Date.now();
+  const result = applyVerify(concept.file, raw, { name: checker, at });
+  if (!result.ok) return { error: result.error };
+  const failed = save({
+    bundle: name,
+    path: concept.file,
+    before: raw,
+    after: result.raw,
+    editor: checker,
+    message: `内容を確認${comment && `: ${comment}`}`,
+    at,
+  });
+  if (failed) return failed;
+  redirect(docHref(from === "full" ? "full" : "studio", name, id));
 }

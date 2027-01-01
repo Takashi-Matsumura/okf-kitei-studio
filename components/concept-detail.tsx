@@ -1,24 +1,25 @@
 import Link from "next/link";
 import { stringify } from "yaml";
+import { submitVerify } from "@/app/[bundle]/actions";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
-import { historyHref, historyOf, impactHref } from "@/lib/bundles";
+import { VerifyForm } from "@/components/verify-form";
+import {
+  conceptSource,
+  EDITABLE,
+  historyHref,
+  historyOf,
+  impactHref,
+  type Screen,
+} from "@/lib/bundles";
+import { fingerprint } from "@/lib/edit";
 import {
   attentionReasons,
   FRESHNESS_LABEL,
   statusLabel,
   TRUST_LABEL,
 } from "@/lib/labels";
-import { type Bundle, type Concept, freshness, linkResolver, parseTimestamp } from "@/lib/okf";
-
-const jst = new Intl.DateTimeFormat("ja-JP", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Tokyo",
-});
-export function formatTime(value: string | undefined) {
-  const at = parseTimestamp(value);
-  return at === undefined ? (value ?? "日時の記載なし") : `${jst.format(at)} JST`;
-}
+import { type Bundle, type Concept, freshness, linkResolver } from "@/lib/okf";
+import { formatTime } from "@/lib/time";
 
 /** 文書の内容。単独のページと、スタジオの左側で共用する */
 export function ConceptDetail({
@@ -26,6 +27,7 @@ export function ConceptDetail({
   bundle,
   concept: c,
   now,
+  screen,
   hrefFor,
   heading: Title,
   back,
@@ -35,6 +37,8 @@ export function ConceptDetail({
   bundle: Bundle;
   concept: Concept;
   now: number;
+  /** 表示している画面。確認を記録したあとも、同じ画面に戻る */
+  screen: Screen;
   /** ほかの文書へのリンク先 */
   hrefFor: (id: string) => string;
   heading: "h1" | "h2";
@@ -45,6 +49,7 @@ export function ConceptDetail({
 }) {
   const fresh = freshness(c.staleAfter, now);
   const attention = attentionReasons(c.status, c.trust, fresh);
+  const source = EDITABLE ? conceptSource(name, c.id) : null;
   const resolve = linkResolver(bundle, c.file);
   const updates = historyOf(name, c.file);
   const related = (pick: string[]) =>
@@ -78,6 +83,14 @@ export function ConceptDetail({
               </TargetLink>
             </>
           )}
+          {source && c.trust === "unverified" && (
+            <>
+              {" "}
+              <a className="link" href="#verify">
+                確認を記録する
+              </a>
+            </>
+          )}
         </p>
       )}
 
@@ -105,6 +118,14 @@ export function ConceptDetail({
                 </Field>
               ))}
             </dl>
+            {source && (
+              // 記録すると文書が変わるので、欄を閉じた状態に作り直される
+              <VerifyForm
+                key={fingerprint(source.raw)}
+                author={c.generated?.by}
+                action={submitVerify.bind(null, name, c.id, fingerprint(source.raw), screen)}
+              />
+            )}
           </Section>
           {updates.length > 0 && (
             <Section title="更新履歴">

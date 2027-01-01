@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { submitRestore } from "@/app/[bundle]/actions";
-import { formatTime } from "@/components/concept-detail";
 import { Icon } from "@/components/icon";
 import { PageTitle } from "@/components/page-title";
 import { RestoreForm } from "@/components/restore-form";
@@ -23,6 +22,7 @@ import { fingerprint } from "@/lib/edit";
 import { requestTime } from "@/lib/now";
 import { type DiffLine, LOG_LIMIT } from "@/lib/repo";
 import { decodeParam } from "@/lib/request";
+import { formatTime } from "@/lib/time";
 
 type Props = PageProps<"/[bundle]/-/history/[[...id]]">;
 
