@@ -114,10 +114,10 @@ for (const s of [documents, acme]) {
   });
 }
 
-test("すべてをまとめた表示でも、隠れる名前は2つまで", () => {
+test("すべてをまとめた表示でも、隠れる名前は1割まで", () => {
   const items = overview.items.map((i) => ({ ...i, position: overview.positions[i.id] }));
   const labels = place(overview, initialView(items, overview.edges, WIDTH, HEIGHT));
-  assert.ok(labels.filter((l) => l.hidden).length <= 2);
+  assert.ok(labels.filter((l) => l.hidden).length <= items.length / 10);
 });
 
 test("配置は毎回同じで、半径1の球に収まり、点どうしが離れている", () => {

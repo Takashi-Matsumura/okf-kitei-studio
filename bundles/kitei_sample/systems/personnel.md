@@ -4,9 +4,11 @@ title: 人事制度（案）
 description: 働き方、等級、評価、給与、賞与、役職のねらいと、つながりの全体像の案。まだ効力はない。
 tags: [人事, 制度, 等級, 人事評価, 給与, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
 x-sample-owner: 人事部
 x-sample-relations:
+  - { to: ../terms/transfer.md, type: 用語 }
+  - { to: ../rules/organization.md, type: 参考 }
   - { to: ../rules/work-rules.md, type: 下位 }
   - { to: ../rules/remote-work.md, type: 下位 }
   - { to: ../rules/condolence.md, type: 下位 }
@@ -50,4 +52,4 @@ x-sample-relations:
 | 番号 | 論点 | この案での置き方 |
 |---|---|---|
 | 1 | 人事制度のねらいを、だれが決めるか | 取締役会とする。規程の決定者と同じにして、ねらいと決まりがずれないようにする |
-| 2 | 採用、育成、異動を、人事制度に含めるか | 未定。今は、もとになる規程がない |
+| 2 | 採用と育成を、人事制度に含めるか | 未定。今は、もとになる規程がない。[異動](../terms/transfer.md)は、[組織規程（案）](../rules/organization.md#transfer)で定める |

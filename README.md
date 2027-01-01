@@ -68,7 +68,7 @@ npm run typecheck && npm run lint
 
 | フォルダ | 内容 |
 |---|---|
-| `bundles/kitei_sample/` | 架空の会社の規程集（58文書）と、その更新記録（19件）。実在の会社や規程とは関係ありません |
+| `bundles/kitei_sample/` | 架空の会社の規程集（63文書）と、その更新記録（20件）。実在の会社や規程とは関係ありません |
 | `bundles/acme_retail/` | OKF 公式リポジトリのサンプルの複製（英語） |
 
 ## バンドルの追加

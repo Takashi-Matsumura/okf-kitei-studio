@@ -4,10 +4,11 @@ title: 分掌
 description: 仕事を分けて受け持つこと。業務分掌、職務分掌、職務権限の違い（案）。
 tags: [用語, 分掌, 組織, 社内文書]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
 x-sample-owner: 総務部
 x-sample-category: 社内文書
 x-sample-relations:
+  - { to: ../rules/organization.md, type: 参考 }
   - { to: system.md, type: 参考 }
   - { to: ../duties/departments.md, type: 参考 }
   - { to: ../duties/posts.md, type: 参考 }
@@ -38,4 +39,4 @@ x-sample-relations:
 
 # 間違えやすい点
 
-会社によっては、業務分掌と職務分掌を区別しない。また、分掌を「業務分掌規程」という名前の規程にする会社も多い。この規程集では、[規程の別表](../systems/roles-and-decisions.md#schedule)とする。
+会社によっては、業務分掌と職務分掌を区別しない。また、分掌を「業務分掌規程」という名前の規程にする会社も多い。この規程集では、[組織規程（案）](../rules/organization.md#schedules)の別表とする。

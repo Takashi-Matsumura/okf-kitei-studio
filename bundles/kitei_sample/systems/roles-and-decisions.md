@@ -4,9 +4,11 @@ title: 分担と決裁の制度（案）
 description: どの部が何を受け持ち、だれが決めるかを分けるねらいと、全体像の案。まだ効力はない。
 tags: [総務, 制度, 分掌, 決裁, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
 x-sample-owner: 総務部
 x-sample-relations:
+  - { to: ../rules/organization.md, type: 参考 }
+  - { to: ../duties/organization-list.md, type: 参考 }
   - { to: ../rules/authority.md, type: 下位 }
   - { to: ../terms/system.md, type: 用語 }
   - { to: ../terms/division-of-duties.md, type: 用語 }
@@ -31,7 +33,7 @@ x-sample-relations:
 
 | 答える問い | 書いてある文書 |
 |---|---|
-| どんな[組織](../terms/organization.md)があるか | 未作成。組織規程にあたるものがない |
+| どんな[組織](../terms/organization.md)があり、人がどう所属するか | [組織規程（案）](../rules/organization.md)、[組織の一覧（案）](../duties/organization-list.md) |
 | どの部が、何を受け持つか | [業務分掌（案）](../duties/departments.md) |
 | どの役職が、どの段階を受け持つか | [職務分掌（案）](../duties/posts.md) |
 | だれが、いくらまで決めてよいか | [職務権限規程](../rules/authority.md#approvers) |
@@ -40,11 +42,10 @@ x-sample-relations:
 
 # 分掌の扱い <a id="schedule"></a>
 
-業務分掌と職務分掌は、規程の別表とする。組織が変わるたびに、取締役会の決定を待たずに更新するためである。
+組織の一覧、業務分掌、職務分掌は、[組織規程（案）](../rules/organization.md#schedules)の別表とする。組織が変わるたびに、取締役会の決定を待たずに更新するためである。
 
 # 決めること <a id="open-issues"></a>
 
 | 番号 | 論点 | この案での置き方 |
 |---|---|---|
-| 1 | 分掌を、どの規程の別表にするか | 組織規程を新しく作り、その別表にする。組織の設置と廃止も、組織規程で定める |
-| 2 | 規程管理規程に、別表の決まりを加えるか | 加える。今の[規程管理規程](../rules/rule-management.md#decision)には別表の扱いがない。別表は、総務部の[部長](../terms/director.md)の決定で変えられるようにする |
+| 1 | 規程管理規程に、別表の決まりを加えるか | 加える。今の[規程管理規程](../rules/rule-management.md#decision)には別表の扱いがない。別表は、総務部の[部長](../terms/director.md)の決定で変えられるようにする |

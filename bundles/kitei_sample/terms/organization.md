@@ -4,10 +4,14 @@ title: 組織
 description: 本部、部、課のつながりと、それぞれを率いる役職。「部署」の使い方も示す（案）。
 tags: [用語, 組織]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T01:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
 x-sample-owner: 総務部
 x-sample-category: 組織
 x-sample-relations:
+  - { to: affiliation.md, type: 用語 }
+  - { to: meeting-body.md, type: 参考 }
+  - { to: ../rules/organization.md, type: 根拠 }
+  - { to: ../duties/organization-list.md, type: 参考 }
   - { to: general-manager.md, type: 用語 }
   - { to: director.md, type: 用語 }
   - { to: manager.md, type: 用語 }
@@ -22,7 +26,7 @@ x-sample-relations:
 
 # 定義
 
-仕事を分担するために会社が置く、本部、部、課をいう。
+仕事を分担するために会社が置く、本部、部、課をいう。設置と廃止は[組織規程（案）](../rules/organization.md#establishment)で定め、今ある組織は[組織の一覧（案）](../duties/organization-list.md)に示す。委員会やプロジェクトは、[会議体](meeting-body.md)といい、組織に含めない。
 
 # 本部、部、課 <a id="units"></a>
 
@@ -36,6 +40,12 @@ x-sample-relations:
 
 課を置かない部では、部長が部の人に直接仕事を割り振り、部長が[所属長](department-head.md)となる。すべての本部に、[担当役員](officer-in-charge.md)が付く。
 
+# 人とのつながり <a id="people"></a>
+
+組織は、人が[所属](affiliation.md)して、はじめて働く。従業員は必ず1つの課に、課のない部ではその部に所属する。
+
+組織と人は、別々に変わる。人が異動しても組織は残り、組織がなくなっても、人はほかの組織に移って働き続ける。そのため、規程には個人の名前ではなく、「人事部」「所属長」のように、組織や立場で書く。
+
 # 「部署」の使い方 <a id="usage"></a>
 
 「部署」は、本部、部、課のどれを指すかが決まらない。規程では次のように書き分ける。
@@ -48,6 +58,4 @@ x-sample-relations:
 
 | 番号 | 論点 | この案での置き方 |
 |---|---|---|
-| 1 | どの部が、どの本部に属するか | 未定。規程に出てくる総務部、人事部、経理部、情報システム部が、どの本部に属するかは書かれていない |
-| 2 | 「主管部署の所属長」とはだれか | 部長とする。[規程管理規程](../rules/rule-management.md#decision)にあるが、所属長は人から見た上の立場を指す言葉で、部署に対して使うと課長か部長かが決まらない |
-| 3 | 本部、部、課を新しく作るとき、だれが決めるか | 未定 |
+| 1 | 「主管部署の所属長」とはだれか | 部長とする。[規程管理規程](../rules/rule-management.md#decision)にあるが、所属長は人から見た上の立場を指す言葉で、部署に対して使うと課長か部長かが決まらない |

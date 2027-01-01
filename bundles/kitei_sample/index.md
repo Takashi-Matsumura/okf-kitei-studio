@@ -27,9 +27,11 @@ description: 架空の会社「株式会社サンプル商事」の制度・規�
 * [人事評価規程（案）](rules/evaluation.md) - 評価の項目、段階、評価者、結果の使い方。
 * [給与規程（案）](rules/pay.md) - 等級ごとの基本給、昇給、役職手当、割増賃金。
 * [賞与規程（案）](rules/bonus.md) - 賞与の時期と計算の方法。
+* [組織規程（案）](rules/organization.md) - 組織の種類、設置と廃止、所属と異動、会議体。
 
 # 分掌
 
+* [組織の一覧（案）](duties/organization-list.md) - 架空の会社の本部、部、課。
 * [業務分掌（案）](duties/departments.md) - 部ごとに受け持つ仕事。
 * [職務分掌（案）](duties/posts.md) - 役職ごとに受け持つ段階。
 
@@ -67,6 +69,9 @@ description: 架空の会社「株式会社サンプル商事」の制度・規�
 * [常務](terms/managing-director.md) - 担当する本部の仕事をまとめる役員（案）。
 * [担当役員](terms/officer-in-charge.md) - すべての本部に付く、その本部を受け持つ取締役（案）。
 * [組織](terms/organization.md) - 本部、部、課のつながりと、「部署」の使い方（案）。
+* [所属](terms/affiliation.md) - 人がどの組織の一員か。役職、兼務との違い（案）。
+* [異動](terms/transfer.md) - 所属する組織が変わること（案）。
+* [会議体](terms/meeting-body.md) - 委員会やプロジェクト。組織との違い（案）。
 * [等級](terms/grades.md) - 社員の段階。3種類の違い、役職との違い、決めること（案）。
 * [一般社員等級](terms/general-grade.md) - 入社して最初に持つ等級（案）。
 * [管理職等級](terms/management-grade.md) - 人と組織を率いる社員の等級（案）。
