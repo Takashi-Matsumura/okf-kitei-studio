@@ -2,6 +2,8 @@ import type { Point } from "./layout";
 import type { Edge } from "./okf";
 
 export const LABEL_SIZE = 12;
+/** 横に並んだ名前がつながって読めないよう、左右に空ける幅 */
+const GAP = 3;
 
 type Box = { x1: number; y1: number; x2: number; y2: number };
 type Candidate = Point & { anchor: "start" | "middle" | "end"; box: Box; side: number };
@@ -69,7 +71,7 @@ function lengthInside(a: Point, b: Point, box: Box) {
   return to > from ? (to - from) * Math.hypot(b.x - a.x, b.y - a.y) : 0;
 }
 
-/** 下・上・右・左の順に候補を挙げる */
+/** 下・上・右・左・斜めの順に候補を挙げる */
 function candidates(n: LabelNode): Candidate[] {
   const w = textWidth(n.label);
   const at = (
@@ -79,19 +81,23 @@ function candidates(n: LabelNode): Candidate[] {
     side: number,
   ): Candidate => {
     const x1 = anchor === "middle" ? x - w / 2 : anchor === "start" ? x : x - w;
-    return { x, y, anchor, side, box: { x1, y1: y - 11, x2: x1 + w, y2: y + 3 } };
+    return { x, y, anchor, side, box: { x1: x1 - GAP, y1: y - 11, x2: x1 + w + GAP, y2: y + 3 } };
   };
   return [
     at(n.x, n.y + n.r + 15, "middle", 0),
     at(n.x, n.y - n.r - 6, "middle", 1),
     at(n.x + n.r + 5, n.y + 4, "start", 2),
     at(n.x - n.r - 5, n.y + 4, "end", 3),
+    at(n.x + n.r * 0.7 + 3, n.y + n.r * 0.7 + 12, "start", 4),
+    at(n.x - n.r * 0.7 - 3, n.y + n.r * 0.7 + 12, "end", 5),
+    at(n.x + n.r * 0.7 + 3, n.y - n.r * 0.7 - 4, "start", 6),
+    at(n.x - n.r * 0.7 - 3, n.y - n.r * 0.7 - 4, "end", 7),
   ];
 }
 
 /**
  * 他の名前・点・線との重なりが最も少ない位置に、それぞれの名前を置く。
- * それでも重なる名前は、優先度の低いほうを隠す。
+ * それでも重なる名前は、空いている候補に置き直し、どこも空いていなければ優先度の低いほうを隠す。
  * held に前回の位置（side）を渡すと選び直さない。回転中に名前が飛び回るのを防ぐ。
  * 乱数を使わないので、同じ入力なら常に同じ配置になる
  */
@@ -150,17 +156,28 @@ export function placeLabels(
   }
   const result = new Map<string, Label>();
   const placed: Box[] = [];
-  nodes
-    .map((n, i) => ({ n, label: chosen[i].label }))
-    .sort((a, b) => b.n.priority - a.n.priority)
-    .forEach(({ n, label }) => {
-      const { box } = label;
-      const hidden =
-        placed.some((b) => overlap(box, b) > 0) ||
-        // 点の角をかすめる程度なら読めるので残す
-        nodes.some((o) => o !== n && overlap(box, nodeBox(o)) > o.r * o.r);
-      if (!hidden) placed.push(box);
-      result.set(n.id, { ...label, hidden });
-    });
+  const blocked = (n: LabelNode, box: Box) =>
+    placed.some((b) => overlap(box, b) > 0) ||
+    // 点の角をかすめる程度なら読めるので残す
+    nodes.some((o) => o !== n && overlap(box, nodeBox(o)) > o.r * o.r);
+  const inside = ({ x1, y1, x2, y2 }: Box) => x1 >= 0 && y1 >= 0 && x2 <= width && y2 <= height;
+  const order = nodes
+    .map((n, i) => ({ n, own: options[i], label: chosen[i].label }))
+    .sort((a, b) => b.n.priority - a.n.priority);
+  const waiting = order.filter(({ n, label }) => {
+    const hidden = blocked(n, label.box);
+    if (!hidden) placed.push(label.box);
+    result.set(n.id, { ...label, hidden });
+    return hidden;
+  });
+  // ほかの名前の場所が決まってから、残った名前を空いている候補に置く
+  for (const { n, own } of waiting) {
+    const free = own
+      .filter(({ label }) => inside(label.box) && !blocked(n, label.box))
+      .sort((a, b) => a.cost - b.cost)[0];
+    if (!free) continue;
+    placed.push(free.label.box);
+    result.set(n.id, { ...free.label, hidden: false });
+  }
   return result;
 }

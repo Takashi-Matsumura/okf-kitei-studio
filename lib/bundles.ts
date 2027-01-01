@@ -81,8 +81,8 @@ export const conceptHref = (name: string, id: string) =>
   `${bundleHref(name)}/${encodePath(id)}`;
 /** スタジオの左側に出すもの。list: 一覧 / doc: ビューア / edit: エディタ */
 export type StudioView = "list" | "doc" | "edit";
-export const studioHref = (name: string, view: StudioView, id?: string) => {
-  const query = new URLSearchParams({ view, ...(id && { doc: id }) });
+export const studioHref = (name: string, view: StudioView, id?: string, category?: string) => {
+  const query = new URLSearchParams({ view, ...(id && { doc: id }), ...(category && { category }) });
   return `${bundleHref(name)}?${query}`;
 };
 /** 文書を表示する画面。studio: 左右に分けた画面の左側 / full: 全画面 */

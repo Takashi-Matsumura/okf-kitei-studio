@@ -76,7 +76,7 @@ body {
 .chip:hover {
   background: var(--color-surface);
 }
-.chip[aria-pressed="true"] {
+.chip:is([aria-pressed="true"], [aria-current="true"]) {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-paper);

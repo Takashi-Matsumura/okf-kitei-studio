@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
 title: 社内規程集（サンプル）
-description: 架空の会社「株式会社サンプル商事」の規程・手順・用語。出張、経費、決裁、勤務、情報管理について調べるときに使う。
+description: 架空の会社「株式会社サンプル商事」の規程・手順・用語。役員、組織、役職、雇用区分、出張、経費、決裁、勤務、情報管理について調べるときに使う。
 ---
 
 # 規程
@@ -25,6 +25,30 @@ description: 架空の会社「株式会社サンプル商事」の規程・手�
 # 用語
 
 * [所属長](terms/department-head.md) - 規程に出てくる「所属長」の範囲。
+* [役職](terms/positions.md) - 本部長から課長までの順序と違い、決めること（案）。
+* [本部長](terms/general-manager.md) - 本部の責任者（案）。
+* [副本部長](terms/deputy-general-manager.md) - 本部長の補佐と代行（案）。
+* [部長](terms/director.md) - 部の責任者（案）。
+* [課長](terms/manager.md) - 課の責任者（案）。
+* [兼務](terms/concurrent-posts.md) - 1人が2つ以上の役職を受け持つこと。どこまで認めるか（案）。
+* [一般社員](terms/general-employee.md) - 役職に就いていない社員（案）。
+* [上司](terms/superior.md) - 指示を受け、報告する相手。上長・所属長との使い分け（案）。
+* [上長](terms/senior.md) - 使わない言葉と、その言い換え（案）。
+* [雇用区分](terms/employment-types.md) - 社員、契約社員、パート、アルバイトの違い、決めること（案）。
+* [従業員](terms/worker.md) - 雇用されている人の全員（案）。
+* [社員](terms/employee.md) - 正社員（案）。
+* [契約社員](terms/contract-employee.md) - 登用を目指す人と、定年後に再雇用した人（案）。
+* [パート](terms/part-timer.md) - 短い時間で働く人（案）。
+* [アルバイト](terms/temporary-worker.md) - パートと同じ意味（案）。
+* [役員](terms/officers.md) - 取締役と監査役。会長から常務までの違い、決めること（案）。
+* [取締役](terms/board-director.md) - 経営を決める役員。代表取締役を含む（案）。
+* [監査役](terms/auditor.md) - 取締役の仕事を監査する役員（案）。
+* [会長](terms/chairperson.md) - 取締役会をまとめ、社長に助言する役員（案）。
+* [社長](terms/president.md) - 経営を指揮する役員（案）。
+* [専務](terms/senior-managing-director.md) - 会社全体の仕事をまとめる役員（案）。
+* [常務](terms/managing-director.md) - 担当する本部の仕事をまとめる役員（案）。
+* [担当役員](terms/officer-in-charge.md) - すべての本部に付く、その本部を受け持つ取締役（案）。
+* [組織](terms/organization.md) - 本部、部、課のつながりと、「部署」の使い方（案）。
 
 # よくある質問
 

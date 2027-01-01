@@ -330,11 +330,15 @@ export function pathFields(c: Concept): { field: string; value: string }[] {
   ].flatMap(({ field, value }) => (value ? [{ field, value }] : []));
 }
 
-/** 主管部署は OKF の標準項目ではないため、`x-<作成者>-owner` 形式の独自キーから読む */
-export function ownerOf(c: Concept): string | undefined {
-  const key = Object.keys(c.frontmatter).find((k) => /^x-.+-owner$/.test(k));
+/** OKF の標準にない項目を、`x-<作成者>-<name>` 形式の独自キーから読む */
+function extra(c: Concept, name: string): string | undefined {
+  const key = Object.keys(c.frontmatter).find((k) => k.startsWith("x-") && k.endsWith(`-${name}`));
   return key ? text(c.frontmatter[key]) : undefined;
 }
+/** 主管部署 */
+export const ownerOf = (c: Concept) => extra(c, "owner");
+/** 主な分類。`tags` は複数あり、どれが主かを示せないため、別に持つ */
+export const categoryOf = (c: Concept) => extra(c, "category");
 
 /** §3.2: `.` で始まるものは対象外。シンボリックリンクは辿らない */
 export function listFiles(root: string, dir = ""): string[] {

@@ -31,9 +31,36 @@ test("残り日数は日本時間の日付で数える", () => {
 test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => {
   const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
   const items = reviewItems(b.concepts, now);
-  assert.equal(items.length, 13);
+  assert.equal(items.length, 37);
   assert.ok(!items.some((i) => i.id === "rules/travel-expenses-2023"));
   assert.equal(items[0].id, "rules/information-security");
   assert.equal(items[0].owner, "情報システム部");
-  assert.equal(items.at(-1)?.id, "rules/generative-ai-draft");
+  // 期限のない案は、最後にまとまる
+  assert.deepEqual(items.slice(-25).map((i) => i.id).sort(), [
+    "rules/generative-ai-draft",
+    "terms/auditor",
+    "terms/board-director",
+    "terms/chairperson",
+    "terms/concurrent-posts",
+    "terms/contract-employee",
+    "terms/deputy-general-manager",
+    "terms/director",
+    "terms/employee",
+    "terms/employment-types",
+    "terms/general-employee",
+    "terms/general-manager",
+    "terms/manager",
+    "terms/managing-director",
+    "terms/officer-in-charge",
+    "terms/officers",
+    "terms/organization",
+    "terms/part-timer",
+    "terms/positions",
+    "terms/president",
+    "terms/senior",
+    "terms/senior-managing-director",
+    "terms/superior",
+    "terms/temporary-worker",
+    "terms/worker",
+  ]);
 });

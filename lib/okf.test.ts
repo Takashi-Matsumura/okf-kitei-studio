@@ -75,10 +75,11 @@ test("規程サンプルは、確認すべき状態をひととおり含む", ()
   const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
   const get = (id: string) => b.concepts.find((c) => c.id === id)!;
   const now = Date.UTC(2026, 11, 30);
-  assert.equal(b.concepts.length, 14);
+  assert.equal(b.concepts.length, 38);
   assert.deepEqual(b.warnings, []);
   assert.equal(get("rules/travel-expenses-2023").status, "deprecated");
   assert.equal(get("rules/generative-ai-draft").status, "draft");
+  assert.equal(get("terms/general-manager").status, "draft");
   assert.equal(get("rules/remote-work").trust, "unverified");
   assert.equal(get("faq/hotel-limit").trust, "machine");
   assert.equal(get("rules/travel-expenses").trust, "human");

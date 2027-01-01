@@ -66,6 +66,7 @@ export function Graph({
   selected,
   hover,
   open,
+  toolbar,
 }: {
   items: Item[];
   edges: Edge[];
@@ -81,11 +82,21 @@ export function Graph({
     onFocus: () => void;
     onBlur: () => void;
   };
+  /** グラフの上に置く、描く範囲の切り替え */
+  toolbar?: React.ReactNode;
 }) {
   const [view, setView] = useState(INITIAL_VIEW);
   // ドラッグ中は名前を置く側を固定する
   const [held, setHeld] = useState<Map<string, number>>();
   const [centerId, setCenterId] = useState<string | null>(null);
+  // 描く文書が変わると点の位置も変わるので、向きだけを残して全体が見える状態に戻す
+  const scope = items.map((i) => i.id).join(" ");
+  const [drawnScope, setDrawnScope] = useState(scope);
+  if (drawnScope !== scope) {
+    setDrawnScope(scope);
+    setCenterId(null);
+    setView((v) => ({ ...INITIAL_VIEW, yaw: v.yaw, pitch: v.pitch }));
+  }
   const svg = useRef<SVGSVGElement>(null);
   const frame = useRef(0);
   // 押している指（マウスを含む）の位置。pinched は、すべて離すまで真のまま
@@ -266,6 +277,7 @@ export function Graph({
 
   return (
     <figure className="min-w-0 self-start lg:sticky lg:top-[4.5rem]">
+      {toolbar}
       <div
         className="relative overflow-hidden rounded-[var(--radius)] border border-rule"
         role="group"

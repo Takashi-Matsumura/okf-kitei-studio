@@ -19,6 +19,11 @@ test("「所属長」を直接参照する概念を、条文とともに挙げ�
     "rules/rule-management",
     "rules/travel-expenses",
     "rules/work-rules",
+    "terms/manager",
+    "terms/organization",
+    "terms/positions",
+    "terms/senior",
+    "terms/superior",
   ]);
   const travel = r.direct.find((a) => a.concept.id === "rules/travel-expenses")!;
   assert.deepEqual(travel.passages, [
@@ -51,6 +56,32 @@ test("リンクのある文書の中でも、リンクのない条文を拾う",
   );
 });
 
+test("「部長」を調べるとき、「本部長」「副本部長」だけの箇所は拾わない", () => {
+  const r = impact.of("terms/director");
+  assert.deepEqual(ids(r.unlinked), ["rules/authority", "terms/department-head"]);
+  const found = [...r.direct, ...r.unlinked].flatMap((a) => a.passages).filter((p) => p.unlinked);
+  assert.ok(found.length > 0);
+  for (const p of found) assert.match(p.text, /(?<!本)部長/);
+  // 「副本部長」だけが出てくる箇所も、「本部長」には含めない
+  for (const a of impact.of("terms/general-manager").direct) {
+    for (const p of a.passages) if (p.unlinked) assert.match(p.text, /(?<!副)本部長/);
+  }
+});
+
+test("「社員」を調べると、定義にリンクしていない規程を拾い、「契約社員」などだけの箇所は拾わない", () => {
+  const r = impact.of("terms/employee");
+  assert.deepEqual(ids(r.unlinked).filter((id) => id.startsWith("rules/")), [
+    "rules/condolence",
+    "rules/expense-claims",
+    "rules/information-security",
+    "rules/remote-work",
+    "rules/travel-expenses",
+    "rules/work-rules",
+  ]);
+  const found = [...r.direct, ...r.unlinked].flatMap((a) => a.passages).filter((p) => p.unlinked);
+  for (const p of found) assert.match(p.text, /(?<!契約|一般)社員/);
+});
+
 test("廃止済みの規程は対象にしない", () => {
   const r = impact.of("rules/travel-expenses");
   assert.ok(![...ids(r.direct), ...ids(r.indirect)].includes("rules/travel-expenses-2023"));
@@ -61,7 +92,7 @@ test("参照の種類で間接参照を絞り込む", () => {
   assert.deepEqual(impact.count("procedures/approval-request"), {
     direct: 1,
     indirect: 0,
-    before: 10,
+    before: 34,
   });
   assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
     "faq/hotel-limit",
@@ -91,9 +122,9 @@ test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
 
 test("条を選ぶと、その条か文書全体への参照だけを挙げる", () => {
   const at = (article: string) => impact.of("rules/travel-expenses", article);
-  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip"]);
+  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/positions"]);
   assert.deepEqual(ids(at("allowance").direct), []);
-  assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip"]);
+  assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/positions"]);
 });
 
 test("間接参照は、条のつながりだけをたどる", () => {

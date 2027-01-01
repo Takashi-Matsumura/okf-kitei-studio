@@ -18,7 +18,7 @@ export type Projected = Point & {
 };
 
 export const INITIAL_VIEW: View = {
-  yaw: 0.5,
+  yaw: 0.8,
   pitch: 0.5,
   zoom: 1,
   x: 0,

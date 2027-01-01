@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
+import { groupByCategory, neighborsOf } from "./category.ts";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
-import { layoutGraph, type Point3 } from "./layout.ts";
-import { type Edge, loadBundleFrom } from "./okf.ts";
+import { fit, layoutGraph, type Point3 } from "./layout.ts";
+import { categoryOf, type Edge, loadBundleFrom } from "./okf.ts";
 import { centerOn, INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
 
 const WIDTH = 640;
@@ -17,10 +18,12 @@ type Sample = {
 };
 
 function place({ items, edges, positions }: Sample, view = INITIAL_VIEW) {
-  const nodes = items.map((i) => {
+  const placed = items.map((i) => {
     const p = project(positions[i.id], view, WIDTH, HEIGHT, nodeRadius(items.length));
     return { id: i.id, label: shorten(i.title), x: p.x, y: p.y, r: p.r, priority: p.depth };
   });
+  // 画面（graph.tsx）と同じく、奥から順に渡す。順番が違うと結果も変わる
+  const nodes = placed.sort((a, b) => a.priority - b.priority);
   return [...placeLabels(nodes, edges, WIDTH, HEIGHT).values()];
 }
 
@@ -60,7 +63,38 @@ for (const s of [...samples, many]) {
   });
 }
 
-for (const s of samples) {
+const [kitei, acme] = samples;
+/** はじめに開いた画面。カテゴリごとにまとめて描く */
+const { concepts } = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
+const grouped = groupByCategory(
+  concepts.map((c) => ({ ...c, category: categoryOf(c) })),
+  kitei.edges,
+);
+const overview = sample(
+  "kitei_sample（まとめた表示）",
+  [
+    ...concepts.filter((c) => !categoryOf(c)),
+    ...grouped.groups.map((g) => ({ id: g.id, title: `${g.category}（${g.members.length}件）` })),
+  ],
+  grouped.edges,
+);
+
+test("つながる文書だけの表示では、ほとんどの名前が表示される", () => {
+  for (const { id } of kitei.items) {
+    const near = neighborsOf(id, kitei.edges);
+    const items = kitei.items.filter((i) => near.has(i.id));
+    const points = fit(items.map((i) => kitei.positions[i.id]));
+    const labels = place({
+      ...kitei,
+      items,
+      positions: Object.fromEntries(items.map((i, n) => [i.id, points[n]])),
+      edges: kitei.edges.filter((e) => near.has(e.from) && near.has(e.to)),
+    });
+    assert.ok(labels.filter((l) => l.hidden).length <= 1, id);
+  }
+});
+
+for (const s of [overview, acme]) {
   test(`${s.name}: 最初の向きでは、すべての名前が枠内に表示される`, () => {
     for (const { hidden, box } of place(s)) {
       assert.equal(hidden, false);
