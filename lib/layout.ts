@@ -20,12 +20,22 @@ export function layoutGraph(ids: string[], edges: Edge[]): Record<string, Point3
     return { x: r * Math.cos(angle), y, z: r * Math.sin(angle) };
   });
   const k = 1.6 / Math.cbrt(Math.max(n, 1));
+  // つながりの多い文書どうしが中央に固まると名前を置けないので、引き合う力を弱める
+  const degree = new Map<string, number>();
+  for (const e of edges) {
+    for (const id of [e.from, e.to]) degree.set(id, (degree.get(id) ?? 0) + 1);
+  }
+  const pulls = edges.map((e) => ({
+    from: at.get(e.from)!,
+    to: at.get(e.to)!,
+    weight: 1 / Math.sqrt(Math.min(degree.get(e.from)!, degree.get(e.to)!)),
+  }));
   const steps = 300;
   for (let s = 0; s < steps; s++) {
     const force = pos.map((p) => ({
-      x: -p.x * 0.4 * k,
-      y: -p.y * 0.4 * k,
-      z: -p.z * 0.4 * k,
+      x: -p.x * k,
+      y: -p.y * k,
+      z: -p.z * k,
     }));
     const push = (a: number, b: number, f: (d: number) => number) => {
       // 文書数の2乗に比例して呼ばれるため、配列を作らずに計算する
@@ -51,8 +61,8 @@ export function layoutGraph(ids: string[], edges: Edge[]): Record<string, Point3
         push(a, b, (d) => (d < 2 * k ? (k * k) / d : 0));
       }
     }
-    for (const e of edges) {
-      push(at.get(e.from)!, at.get(e.to)!, (d) => (-d * d) / k / 2);
+    for (const { from, to, weight } of pulls) {
+      push(from, to, (d) => ((-d * d) / k / 2) * weight);
     }
     const limit = 0.1 * (1 - s / steps);
     pos.forEach((p, i) => {
@@ -60,14 +70,20 @@ export function layoutGraph(ids: string[], edges: Edge[]): Record<string, Point3
       for (const axis of AXES) p[axis] += (force[i][axis] / len) * Math.min(len, limit);
     });
   }
+  const fitted = fit(pos);
+  return Object.fromEntries(ids.map((id, i) => [id, fitted[i]]));
+}
+
+/** 互いの位置関係を変えずに、原点を中心とする半径 1 の球いっぱいに広げる */
+export function fit(points: Point3[]): Point3[] {
   const center = AXES.map((axis) => {
-    const values = pos.map((p) => p[axis]);
+    const values = points.map((p) => p[axis]);
     return (Math.min(...values) + Math.max(...values)) / 2;
   });
-  const moved = pos.map((p) => AXES.map((axis, i) => p[axis] - center[i]));
+  const moved = points.map((p) => AXES.map((axis, i) => p[axis] - center[i]));
   const radius = Math.max(...moved.map((p) => Math.hypot(...p)), 1e-3);
-  const [x, y, z] = [0, 1, 2].map((i) =>
-    moved.map((p) => Math.round((p[i] / radius) * 1000) / 1000),
-  );
-  return Object.fromEntries(ids.map((id, i) => [id, { x: x[i], y: y[i], z: z[i] }]));
+  return moved.map((p) => {
+    const [x, y, z] = p.map((v) => Math.round((v / radius) * 1000) / 1000);
+    return { x, y, z };
+  });
 }

@@ -251,9 +251,18 @@ export function createImpact(
     of(id: string, article?: string): Impact {
       const found = trace(id, article);
       const wanted = names(byId.get(id)!);
+      // 「部長」を探すときに「本部長」を拾わないよう、その名前を含む長い題名を先に除く
+      const longer = bundle.concepts
+        .flatMap(names)
+        .filter((n) => wanted.some((w) => n !== w && n.includes(w)))
+        .sort((a, b) => b.length - a.length);
+      const mentioned = (text: string) => {
+        const rest = longer.reduce((t, n) => t.replaceAll(n, "\n"), text);
+        return wanted.some((w) => rest.includes(w));
+      };
       const mentions = (c: Concept): Passage[] =>
         passages(trees.get(c.id)!, (n) =>
-          n.type === "text" && wanted.some((w) => n.value.includes(w)) ? {} : undefined,
+          n.type === "text" && mentioned(n.value) ? {} : undefined,
         ).map((p) => ({ ...p, unlinked: true }));
       // リンクのある文書でも、別の条文ではリンクなしで触れていることがある
       const direct = found.direct.map((a) => {
@@ -271,13 +280,13 @@ export function createImpact(
         .map((concept) => ({ concept, passages: mentions(concept) }))
         .filter((u) => u.passages.length > 0);
       // 名前が直接出てくる文書は、間接ではなく「リンクなし」として扱う
-      const mentioned = new Set(unlinked.map((u) => u.concept.id));
+      const unlinkedIds = new Set(unlinked.map((u) => u.concept.id));
       return {
         direct,
         otherArticles: found.otherArticles,
         unlinked,
-        indirect: found.indirect.filter((a) => !mentioned.has(a.concept.id)),
-        excluded: found.excluded.filter((a) => !mentioned.has(a.concept.id)),
+        indirect: found.indirect.filter((a) => !unlinkedIds.has(a.concept.id)),
+        excluded: found.excluded.filter((a) => !unlinkedIds.has(a.concept.id)),
       };
     },
   };

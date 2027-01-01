@@ -10,6 +10,7 @@ import {
   historyOf,
   impactHref,
   type Screen,
+  studioHref,
 } from "@/lib/bundles";
 import { fingerprint } from "@/lib/edit";
 import {
@@ -18,7 +19,8 @@ import {
   statusLabel,
   TRUST_LABEL,
 } from "@/lib/labels";
-import { type Bundle, type Concept, freshness, linkResolver } from "@/lib/okf";
+import { sectionsOf } from "@/lib/category";
+import { type Bundle, categoryOf, type Concept, freshness, linkResolver } from "@/lib/okf";
 import { formatTime } from "@/lib/time";
 
 /** 文書の内容。単独のページと、スタジオの左側で共用する */
@@ -56,6 +58,14 @@ export function ConceptDetail({
     bundle.concepts.filter((x) => pick.includes(x.id));
   const outgoing = related(bundle.edges.filter((e) => e.from === c.id).map((e) => e.to));
   const incoming = related(bundle.edges.filter((e) => e.to === c.id).map((e) => e.from));
+  const category = categoryOf(c);
+  const siblings = category
+    ? sectionsOf(
+        bundle.concepts
+          .filter((x) => categoryOf(x) === category)
+          .map((concept) => ({ id: concept.id, title: concept.title, type: "", category, concept })),
+      ).flatMap((s) => s.items.map((i) => i.concept))
+    : [];
 
   return (
     // 置かれた場所の幅に合わせて、項目を右か下に置く
@@ -68,7 +78,16 @@ export function ConceptDetail({
         {action}
       </div>
       <p className="mt-1 text-sm text-muted">
-        {c.type}・<code>{c.file}</code>
+        {c.type}・
+        {category && (
+          <>
+            <Link className="link" href={studioHref(name, "list", c.id, category)}>
+              {category}
+            </Link>
+            ・
+          </>
+        )}
+        <code>{c.file}</code>
       </p>
       {c.description && <p className="mt-3">{c.description}</p>}
       {attention.length > 0 && (
@@ -183,6 +202,14 @@ export function ConceptDetail({
               </ul>
             </Section>
           )}
+          {siblings.length > 1 && (
+            <Related
+              title={`同じカテゴリ（${category}）`}
+              items={siblings}
+              current={c.id}
+              hrefFor={hrefFor}
+            />
+          )}
           <Related title="参照先" items={outgoing} hrefFor={hrefFor} />
           <Related title="参照元" items={incoming} hrefFor={hrefFor} />
           <p>
@@ -233,10 +260,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Related({
   title,
   items,
+  current,
   hrefFor,
 }: {
   title: string;
   items: Concept[];
+  /** いま開いている文書。リンクにせず、現在地として示す */
+  current?: string;
   hrefFor: (id: string) => string;
 }) {
   if (items.length === 0) return null;
@@ -245,9 +275,15 @@ function Related({
       <ul className="space-y-2">
         {items.map((x) => (
           <li key={x.id}>
-            <Link className="link" href={hrefFor(x.id)}>
-              {x.title}
-            </Link>
+            {x.id === current ? (
+              <span className="font-semibold" aria-current="page">
+                {x.title}
+              </span>
+            ) : (
+              <Link className="link" href={hrefFor(x.id)}>
+                {x.title}
+              </Link>
+            )}
           </li>
         ))}
       </ul>

@@ -1,5 +1,8 @@
 # 更新履歴
 
+## 2027-01-01
+* **Creation**: [役職](terms/positions.md)と、本部長、副本部長、部長、課長の定義の案を追加。[一般社員](terms/general-employee.md)の定義と、[上司・上長・所属長の使い分け](terms/superior.md#usage)、[雇用区分](terms/employment-types.md)、[役員](terms/officers.md)、[組織](terms/organization.md)、[兼務](terms/concurrent-posts.md)の案も追加。用語にカテゴリを付けた。人事部と役員の確認は未実施。
+
 ## 2026-12-10
 * **Update**: [在宅勤務規程](rules/remote-work.md)の文章をAIで整えた。人の確認は未実施。
 

@@ -17,10 +17,11 @@ import {
   type StudioView,
   studioHref,
 } from "@/lib/bundles";
+import { groupByCategory } from "@/lib/category";
 import { attentionReasons } from "@/lib/labels";
 import { layoutGraph } from "@/lib/layout";
 import { requestTime } from "@/lib/now";
-import { freshness, parseTimestamp } from "@/lib/okf";
+import { categoryOf, freshness, parseTimestamp } from "@/lib/okf";
 import { decodeParam } from "@/lib/request";
 import { reviewItems } from "@/lib/review";
 
@@ -64,10 +65,15 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
   const concept = bundle.concepts.find((c) => c.id === query.doc);
   const view: StudioView =
     query.view === "doc" || (query.view === "edit" && EDITABLE) ? query.view : "list";
+  const categories = [...new Set(bundle.concepts.flatMap((c) => categoryOf(c) ?? []))].sort(
+    (a, b) => a.localeCompare(b, "ja"),
+  );
+  // URL から届く値なので、実際にあるカテゴリと一致した場合だけ使う
+  const category = categories.find((c) => c === query.category);
   const tabs = [
     { view: "list" as const, label: "一覧", icon: "list" as const },
     { view: "doc" as const, label: "ビューア", icon: "view" as const },
-  ].map((t) => ({ ...t, href: studioHref(name, t.view, concept?.id) }));
+  ].map((t) => ({ ...t, href: studioHref(name, t.view, concept?.id, category) }));
 
   const now = await requestTime();
 
@@ -81,7 +87,8 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
   const items = bundle.concepts.map((c) => ({
     id: c.id,
     href: conceptHref(name, c.id),
-    studioHref: studioHref(name, "doc", c.id),
+    studioHref: studioHref(name, "doc", c.id, category),
+    category: categoryOf(c),
     due: c.staleAfter && formatDay(c.staleAfter),
     title: c.title,
     type: c.type,
@@ -90,6 +97,16 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
     trust: c.trust,
     attention: attentionReasons(c.status, c.trust, freshness(c.staleAfter, now)),
     position: positions[c.id],
+  }));
+
+  const grouped = groupByCategory(items, bundle.edges);
+  const groupPositions = layoutGraph(
+    [...new Set(Object.values(grouped.shownAs))],
+    grouped.edges,
+  );
+  const categoryLinks = [undefined, ...categories].map((c) => ({
+    category: c,
+    href: studioHref(name, "list", concept?.id, c),
   }));
 
   // 移動先から戻ったときに同じ文書を開けるよう、表示中の文書を渡す
@@ -147,6 +164,9 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
       <Explorer
         items={items}
         edges={bundle.edges}
+        category={category}
+        categoryLinks={categoryLinks}
+        groupPositions={groupPositions}
         view={view}
         selected={concept?.id}
         tabs={tabs}
