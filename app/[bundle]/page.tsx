@@ -11,6 +11,7 @@ import {
   EDITABLE,
   historyHref,
   impactHref,
+  issuesHref,
   listBundles,
   loadBundle,
   reviewHref,
@@ -22,6 +23,7 @@ import { attentionReasons } from "@/lib/labels";
 import { layoutGraph } from "@/lib/layout";
 import { requestTime } from "@/lib/now";
 import { categoryOf, freshness, parseTimestamp } from "@/lib/okf";
+import { countIssues, FILTERS, filterIssues, openIssues } from "@/lib/open-issues";
 import { decodeParam } from "@/lib/request";
 import { reviewItems } from "@/lib/review";
 
@@ -80,6 +82,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
   const overdue = reviewItems(bundle.concepts, now).filter(
     (i) => i.group === "overdue",
   ).length;
+  const toDecide = countIssues(filterIssues(openIssues(bundle.concepts), FILTERS[0].match));
   const positions = layoutGraph(
     bundle.concepts.map((c) => c.id),
     bundle.edges,
@@ -126,6 +129,14 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
             {overdue > 0 && (
               <span className="text-attention">⚠ 期限切れ {overdue}件</span>
             )}
+          </Link>
+          <Link
+            className="chip inline-flex items-center gap-1.5"
+            href={`${issuesHref(name)}${from}`}
+          >
+            <Icon name="issues" />
+            決めることの一覧
+            {toDecide > 0 && <span className="text-muted">{toDecide}件</span>}
           </Link>
           <Link
             className="chip inline-flex items-center gap-1.5"

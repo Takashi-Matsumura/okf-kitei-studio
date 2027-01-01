@@ -5,6 +5,7 @@
 * **Creation**: [等級](terms/grades.md)と、一般社員等級、管理職等級、専門職等級の定義の案を追加。人の確認は未実施。
 * **Creation**: [等級制度規程](rules/grade-system.md)、[管理職規程](rules/managers.md)、[人事評価規程](rules/evaluation.md)、[人事評価の進め方](procedures/evaluation.md)の案を追加。人の確認は未実施。
 * **Creation**: [給与規程](rules/pay.md)、[賞与規程](rules/bonus.md)、[人事評価の記入例](procedures/evaluation-example.md)、[評価と給与のよくある質問](faq/evaluation-and-pay.md)、用語の[給与](terms/pay.md)の案を追加。人の確認は未実施。
+* **Update**: 規程の案の「検討中の論点」を、論点と案の表にそろえ、重なっていた論点を1か所にまとめた。人の確認は未実施。
 
 ## 2026-12-10
 * **Update**: [在宅勤務規程](rules/remote-work.md)の文章をAIで整えた。人の確認は未実施。

@@ -4,7 +4,7 @@ title: 管理職規程（案）
 description: 管理職の範囲、任命、役割、兼務、勤務の扱いを定める案。まだ効力はない。
 tags: [人事, 管理職, 役職, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:12:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:20:00Z" }
 sources:
   - id: labor-act
     resource: https://laws.e-gov.go.jp/law/322AC0000000049
@@ -87,10 +87,12 @@ x-sample-relations:
 
 # 検討中の論点 <a id="open-issues"></a>
 
-- 本部長と副本部長が、いくらまで決裁できるか。職務権限規程には、どちらも載っていない
-- 役職手当の金額を、[給与規程（案）](pay.md#post-allowance)のとおりでよいとするか
-- 欠員を補う兼務の期間に、上限を設けるか
-- 役職に就く年齢や期間に、上限を設けるか
+| 番号 | 論点 | この案での置き方 |
+|---|---|---|
+| 1 | 役職手当の金額を、いくらにするか | [給与規程（案）](pay.md#post-allowance)のとおりとする |
+| 2 | 役職に就く年齢や期間に、上限を設けるか | 設けない。評価と適性で判断する |
+
+本部長と副本部長の決裁は、用語の[役職](../terms/positions.md#open-issues)に、兼務の期間は、用語の[兼務](../terms/concurrent-posts.md#open-issues)にまとめている。
 
 # 確認が必要な点 <a id="legal"></a>
 
