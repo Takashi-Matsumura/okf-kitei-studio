@@ -12,8 +12,10 @@ import {
   pathFields,
   plainText,
   readArticle,
+  relationsOf,
   resolveTarget,
 } from "./okf.ts";
+import { TERM } from "./structure.ts";
 
 /** 参照している箇所。heading は直前の見出し（例: 第3条（宿泊費）） */
 export type Passage = {
@@ -53,7 +55,8 @@ export type Options = {
 };
 
 /** 参照先が変わっても、参照元の内容には影響しない種類 */
-const NOT_CARRYING = new Set(["手続き", "参考"]);
+// 制度は全体像だけを書くので、1つの規程の変更が、制度を通ってほかの規程に広がることはない
+const NOT_CARRYING = new Set(["手続き", "参考", "下位"]);
 
 const FIELD_LABEL: Record<string, string> = {
   sources: "出典として記載",
@@ -143,11 +146,7 @@ export function createImpact(
    * 種類がわからなければ空を返す。
    */
   function relationTypes(from: Concept, to: string): string[] {
-    const key = Object.keys(from.frontmatter).find((k) => /^x-.+-relations$/.test(k));
-    const listed = key ? from.frontmatter[key] : undefined;
-    const types = (Array.isArray(listed) ? listed : []).flatMap((r) =>
-      hit(r?.to, from, to) && typeof r.type === "string" ? [r.type] : [],
-    );
+    const types = relationsOf(from).flatMap((r) => (hit(r.to, from, to) ? [r.type] : []));
     if (from.sources.some((s) => hit(s.resource, from, to))) types.push("根拠");
     return [...new Set(types)];
   }
@@ -247,6 +246,16 @@ export function createImpact(
         indirect: indirect.length,
         before: indirect.length + excluded.length,
       };
+    },
+    /** id の文書（または条）が使っている用語。意味を変えたときは、用語の説明も直すことがある */
+    termsUsedBy(id: string, article?: string): { concept: Concept; passages: Passage[] }[] {
+      return links
+        .filter((l) => l.from === id && byId.get(l.to)!.type === TERM && active(l.to))
+        .map((l) => ({
+          concept: byId.get(l.to)!,
+          passages: l.passages.filter((p) => !article || p.article === article),
+        }))
+        .filter((u) => u.passages.length > 0);
     },
     of(id: string, article?: string): Impact {
       const found = trace(id, article);

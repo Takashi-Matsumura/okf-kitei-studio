@@ -45,5 +45,5 @@ test("規程サンプルの用語には、すべてカテゴリがある", () =>
   const { concepts } = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
   const terms = concepts.filter((c) => c.type === "用語");
   assert.deepEqual(terms.filter((c) => !categoryOf(c)).map((c) => c.id), []);
-  assert.deepEqual([...new Set(terms.map(categoryOf))].sort(), ["呼び方", "役員", "役職", "等級", "給与", "組織", "雇用区分"].sort());
+  assert.deepEqual([...new Set(terms.map(categoryOf))].sort(), ["呼び方", "社内文書", "役員", "役職", "等級", "給与", "組織", "雇用区分"].sort());
 });

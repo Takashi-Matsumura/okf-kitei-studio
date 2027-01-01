@@ -11,6 +11,10 @@ import { TRUST_LABEL } from "@/lib/labels";
 import { fit, type Point3 } from "@/lib/layout";
 import type { StudioView } from "@/lib/bundles";
 import type { Edge } from "@/lib/okf";
+import { byType, structureOf, TERM } from "@/lib/structure";
+
+/** 一覧とグラフに出す範囲。用語は数が多いので、文書と分ける */
+type Scope = "docs" | "terms" | "all";
 
 export function Explorer({
   items,
@@ -18,6 +22,7 @@ export function Explorer({
   category,
   categoryLinks,
   groupPositions,
+  docPositions,
   view,
   selected,
   tabs,
@@ -29,6 +34,8 @@ export function Explorer({
     /** 再確認の期限 */
     due?: string;
     category?: string;
+    /** 上位の文書の id */
+    parent?: string;
   })[];
   edges: Edge[];
   /** 絞り込んでいるカテゴリ */
@@ -37,6 +44,8 @@ export function Explorer({
   categoryLinks: { category?: string; href: string }[];
   /** カテゴリごとにまとめたときの、点の位置 */
   groupPositions: Record<string, Point3>;
+  /** 用語を除いて描くときの、点の位置 */
+  docPositions: Record<string, Point3>;
   view: StudioView;
   /** 選んでいる文書の id */
   selected?: string;
@@ -73,24 +82,66 @@ export function Explorer({
   const [grouping, setGrouping] = useState(true);
   const [nearby, setNearby] = useState(true);
 
+  const hasTerms = items.some((i) => i.type === TERM) && items.some((i) => i.type !== TERM);
+  const [chosen, setChosen] = useState<Scope>("docs");
+  // カテゴリは用語の分類なので、選ばれていれば用語を見ている
+  const scope: Scope = !hasTerms ? "all" : category ? "terms" : chosen;
+  const [bySystem, setBySystem] = useState(false);
+  /** この文書が使っている用語だけに絞る */
+  const [usedBy, setUsedBy] = useState("");
+  const [opened, setOpened] = useState<string[]>([]);
+  const [withTerms, setWithTerms] = useState(false);
+  const choose = (next: Scope) => {
+    setChosen(next);
+    setTypes([]);
+    setUsedBy("");
+    if (category) router.push(categoryLinks.find((c) => !c.category)!.href, { scroll: false });
+  };
+
   const q = query.trim().toLowerCase();
-  const visible = items.filter(
+  const inScope = (i: Item, s: Scope) => s === "all" || (i.type === TERM) === (s === "terms");
+  const used = usedBy
+    ? neighborsOf(
+        usedBy,
+        edges.filter((e) => e.from === usedBy),
+      )
+    : undefined;
+  const matched = items.filter(
     (i) =>
-      (!category || i.category === category) &&
-      (types.length === 0 || types.includes(i.type)) &&
       (!attentionOnly || i.attention.length > 0) &&
-      [i.id, i.title, i.description ?? "", ...i.tags].some((s) =>
-        s.toLowerCase().includes(q),
-      ),
+      [i.id, i.title, i.description ?? "", ...i.tags].some((s) => s.toLowerCase().includes(q)),
+  );
+  const visible = matched.filter(
+    (i) =>
+      (category ? i.category === category : inScope(i, scope)) &&
+      (!used || used.has(i.id)) &&
+      (types.length === 0 || types.includes(i.type)),
+  );
+  // 探している言葉が、表示していない側にあることを知らせる
+  const other: Scope = scope === "docs" ? "terms" : "docs";
+  const elsewhere = q && scope !== "all" ? matched.filter((i) => inScope(i, other)).length : 0;
+  /** 用語を使っている文書 */
+  const users = items.filter(
+    (i) =>
+      i.type !== TERM &&
+      edges.some((e) => e.from === i.id && items.find((x) => x.id === e.to)?.type === TERM),
   );
   // 絞り込みの操作は一覧にしかないので、ビューアを開いている間はすべて描く
   const near = selected && view !== "list" ? neighborsOf(selected, edges) : undefined;
-  const pool = view === "list" ? visible : near && nearby ? items.filter((i) => near.has(i.id)) : items;
+  const aboutTerm = items.find((i) => i.id === selected)?.type === TERM;
+  const canHideTerms = view !== "list" && hasTerms && !aboutTerm;
+  const around = near && nearby ? items.filter((i) => near.has(i.id)) : items;
+  const pool =
+    view === "list"
+      ? visible
+      : canHideTerms && !withTerms
+        ? around.filter((i) => i.type !== TERM)
+        : around;
   const hasGroups = categoryLinks.length > 1;
   // 探しているものが決まっているときは、まとめずに1つずつ見せる
-  const canGroup = view === "list" && hasGroups && !category && !q;
+  const canGroup = view === "list" && hasGroups && scope !== "docs" && !category && !q && !used;
   const grouped = canGroup && grouping ? groupByCategory(pool, edges) : undefined;
-  const scope: Item[] = grouped
+  const points: Item[] = grouped
     ? [
         ...pool.filter((i) => !i.category),
         ...grouped.groups.map((g) => {
@@ -103,16 +154,34 @@ export function Explorer({
             description: `${members.map((i) => i.title).join("、")}。選ぶと、この中だけを表示します。`,
             tags: [],
             trust: "unverified" as const,
-            attention: members.some((i) => i.attention.length > 0) ? ["注意が必要な文書を含む"] : [],
+            attention: members.some((i) => i.attention.length > 0)
+              ? ["注意が必要な文書を含む"]
+              : [],
           };
         }),
       ].map((i) => ({ ...i, position: groupPositions[i.id] }))
-    : pool;
+    : pool.every((i) => i.type !== TERM)
+      ? pool.map((i) => ({ ...i, position: docPositions[i.id] }))
+      : pool;
   // 絞り込んだときに隅へ固まらないよう、描く分だけで枠に合わせる
-  const fitted = fit(scope.map((i) => i.position));
-  const drawn = scope.map((i, n) => ({ ...i, position: fitted[n] }));
+  const fitted = fit(points.map((i) => i.position));
+  const drawn = points.map((i, n) => ({ ...i, position: fitted[n] }));
   const shownId = (id?: string | null) => (id && grouped ? (grouped.shownAs[id] ?? id) : id);
-  const allTypes = [...new Set(items.map((i) => i.type))].sort();
+  const allTypes = [...new Set(items.map((i) => i.type))].sort(byType);
+  const listTypes = allTypes.filter((t) => scope === "all" || t !== TERM);
+  const hasSystems = items.some((i) => i.type === "制度");
+  const narrowed = Boolean(q || category || used || attentionOnly);
+  const sections =
+    scope === "docs" && hasSystems && bySystem
+      ? structureOf(
+          items.filter((i) => i.type !== TERM),
+          new Set(visible.map((i) => i.id)),
+        ).map((s) => ({ ...s, category: undefined }))
+      : sectionsOf(visible).map((s) => ({
+          label: s.label,
+          category: s.category,
+          rows: s.items.map((item) => ({ item, depth: 0 })),
+        }));
   const toggleType = (t: string) =>
     setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
   const hover = (id: string) => ({
@@ -144,6 +213,27 @@ export function Explorer({
           children
         ) : (
           <>
+            {hasTerms && (
+              <div role="group" aria-label="表示する範囲" className="mb-3 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["docs", "文書"],
+                    ["terms", "用語"],
+                    ["all", "すべて"],
+                  ] as const
+                ).map(([s, label]) => (
+                  <button
+                    key={s}
+                    type="button"
+                    className="chip"
+                    aria-pressed={scope === s}
+                    onClick={() => choose(s)}
+                  >
+                    {label} {items.filter((i) => inScope(i, s)).length}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <input
                 type="search"
@@ -165,43 +255,92 @@ export function Explorer({
               <p className="text-sm text-muted" role="status">
                 {items.length}件中 {visible.length}件
               </p>
-            </div>
-            <div
-              role="group"
-              aria-label="種類で絞り込む（複数選択可）"
-              className="mt-3 flex flex-wrap items-center gap-2"
-            >
-              <button
-                type="button"
-                className="chip"
-                aria-pressed={types.length === 0}
-                onClick={() => setTypes([])}
-              >
-                すべての種類
-              </button>
-              {allTypes.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  className="chip inline-flex items-center gap-1.5"
-                  aria-pressed={types.includes(t)}
-                  onClick={() => toggleType(t)}
-                >
-                  <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
-                    <TypeIcon type={t} allTypes={allTypes} />
-                  </svg>
-                  {t} {items.filter((i) => i.type === t).length}
+              {elsewhere > 0 && (
+                <button type="button" className="link text-sm" onClick={() => choose(other)}>
+                  {other === "terms" ? "用語" : "文書"}にも{elsewhere}件あります
                 </button>
-              ))}
+              )}
             </div>
-            {hasGroups && (
-              <nav aria-label="カテゴリで絞り込む" className="mt-3 flex flex-wrap items-center gap-2">
+            {scope !== "terms" && (
+              <div
+                role="group"
+                aria-label="種類で絞り込む（複数選択可）"
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={types.length === 0}
+                  onClick={() => setTypes([])}
+                >
+                  すべての種類
+                </button>
+                {listTypes.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    className="chip inline-flex items-center gap-1.5"
+                    aria-pressed={types.includes(t)}
+                    onClick={() => toggleType(t)}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-4" aria-hidden="true">
+                      <TypeIcon type={t} allTypes={allTypes} />
+                    </svg>
+                    {t} {items.filter((i) => i.type === t).length}
+                  </button>
+                ))}
+              </div>
+            )}
+            {scope === "docs" && hasSystems && (
+              <div
+                role="group"
+                aria-label="並べ方"
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
+                <span className="text-sm text-muted">並べ方</span>
+                {[false, true].map((on) => (
+                  <button
+                    key={String(on)}
+                    type="button"
+                    className="chip"
+                    aria-pressed={bySystem === on}
+                    onClick={() => setBySystem(on)}
+                  >
+                    {on ? "制度ごと" : "種類ごと"}
+                  </button>
+                ))}
+              </div>
+            )}
+            {scope === "terms" && (
+              <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">この文書が使う用語だけ</span>
+                <select
+                  className="control max-w-full"
+                  value={usedBy}
+                  onChange={(e) => setUsedBy(e.target.value)}
+                >
+                  <option value="">選ばない</option>
+                  {users.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {hasGroups && (scope === "terms" || !hasTerms) && (
+              <nav
+                aria-label="カテゴリで絞り込む"
+                className="mt-3 flex flex-wrap items-center gap-2"
+              >
                 {categoryLinks.map((c) => (
                   <Link
                     key={c.category ?? ""}
                     className="chip inline-flex items-center"
                     href={c.href}
                     scroll={false}
+                    // カテゴリを外しても、用語の一覧に残る
+                    onNavigate={() => setChosen("terms")}
                     aria-current={c.category === category || undefined}
                   >
                     {c.category
@@ -225,47 +364,85 @@ export function Explorer({
                       ))}
                     </tr>
                   </thead>
-                  {sectionsOf(visible).map((s) => (
-                    <tbody key={s.label ?? ""}>
-                      {s.label && (
-                        <tr className="border-b border-rule">
-                          <th colSpan={5} scope="rowgroup" className="px-2 pt-5 pb-2 font-semibold">
-                            {s.label}
-                            <span className="ml-2 font-normal text-muted">{s.items.length}件</span>
-                          </th>
-                        </tr>
-                      )}
-                      {s.items.map((i) => (
-                        <tr
-                          key={i.id}
-                          {...hover(i.id)}
-                          className={`border-b border-rule align-top ${
-                            active === i.id || selected === i.id ? "bg-surface" : ""
-                          }`}
-                        >
-                          <th scope="row" className="min-w-40 px-2 py-2.5 font-medium">
-                            <Link
-                              href={i.href}
-                              className="link"
-                              aria-current={selected === i.id || undefined}
-                              onNavigate={(e) => {
-                                e.preventDefault();
-                                open(i.id);
-                              }}
+                  {sections.map((s) => {
+                    // 用語は、見出しだけを並べて、選んだものを開く
+                    const folds = Boolean(s.category) && hasTerms && !narrowed;
+                    const isOpen = !folds || opened.includes(s.label!);
+                    return (
+                      <tbody key={s.label ?? ""}>
+                        {s.label && (
+                          <tr className="border-b border-rule">
+                            <th
+                              colSpan={5}
+                              scope="rowgroup"
+                              className="px-2 pt-5 pb-2 font-semibold"
                             >
-                              {i.title}
-                            </Link>
-                          </th>
-                          <td className="px-2 py-2.5 whitespace-nowrap">{i.type}</td>
-                          <td className="px-2 py-2.5 whitespace-nowrap">{TRUST_LABEL[i.trust]}</td>
-                          <td className="px-2 py-2.5 whitespace-nowrap tabular-nums">{i.due ?? "—"}</td>
-                          <td className="px-2 py-2.5 text-attention">
-                            {i.attention.length > 0 && `⚠ ${i.attention.join("・")}`}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  ))}
+                              {folds ? (
+                                <button
+                                  type="button"
+                                  className="link"
+                                  aria-expanded={isOpen}
+                                  onClick={() =>
+                                    setOpened((prev) =>
+                                      isOpen
+                                        ? prev.filter((x) => x !== s.label)
+                                        : [...prev, s.label!],
+                                    )
+                                  }
+                                >
+                                  <span aria-hidden>{isOpen ? "▾ " : "▸ "}</span>
+                                  {s.label}
+                                </button>
+                              ) : (
+                                s.label
+                              )}
+                              <span className="ml-2 font-normal text-muted">{s.rows.length}件</span>
+                            </th>
+                          </tr>
+                        )}
+                        {isOpen &&
+                          s.rows.map(({ item: i, depth }) => (
+                            <tr
+                              key={i.id}
+                              {...hover(i.id)}
+                              className={`border-b border-rule align-top ${
+                                active === i.id || selected === i.id ? "bg-surface" : ""
+                              }`}
+                            >
+                              <th
+                                scope="row"
+                                className="min-w-40 px-2 py-2.5 font-medium"
+                                style={
+                                  depth > 0 ? { paddingLeft: `${0.5 + depth * 1.5}rem` } : undefined
+                                }
+                              >
+                                <Link
+                                  href={i.href}
+                                  className="link"
+                                  aria-current={selected === i.id || undefined}
+                                  onNavigate={(e) => {
+                                    e.preventDefault();
+                                    open(i.id);
+                                  }}
+                                >
+                                  {i.title}
+                                </Link>
+                              </th>
+                              <td className="px-2 py-2.5 whitespace-nowrap">{i.type}</td>
+                              <td className="px-2 py-2.5 whitespace-nowrap">
+                                {TRUST_LABEL[i.trust]}
+                              </td>
+                              <td className="px-2 py-2.5 whitespace-nowrap tabular-nums">
+                                {i.due ?? "—"}
+                              </td>
+                              <td className="px-2 py-2.5 text-attention">
+                                {i.attention.length > 0 && `⚠ ${i.attention.join("・")}`}
+                              </td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    );
+                  })}
                 </table>
               </div>
             )}
@@ -277,6 +454,8 @@ export function Explorer({
         <p className="text-muted">グラフに表示する概念はありません。</p>
       ) : (
         <Graph
+          // 描く範囲が変わったら、名前が隠れにくい向きを選び直す
+          key={scope}
           items={drawn}
           edges={grouped?.edges ?? edges}
           allTypes={allTypes}
@@ -290,9 +469,16 @@ export function Explorer({
                 用語をカテゴリごとにまとめる
               </Toggle>
             ) : near ? (
-              <Toggle checked={nearby} onChange={setNearby}>
-                この文書とつながる文書だけを表示（{items.length}件中 {near.size}件）
-              </Toggle>
+              <div className="flex flex-wrap gap-x-6">
+                <Toggle checked={nearby} onChange={setNearby}>
+                  この文書とつながるものだけを表示
+                </Toggle>
+                {canHideTerms && (
+                  <Toggle checked={withTerms} onChange={setWithTerms}>
+                    用語も表示
+                  </Toggle>
+                )}
+              </div>
             ) : undefined
           }
         />

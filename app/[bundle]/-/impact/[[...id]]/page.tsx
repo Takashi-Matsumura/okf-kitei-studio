@@ -13,6 +13,7 @@ import {
 import { createImpact, type Passage } from "@/lib/impact";
 import { type Article, type Bundle, type Concept, ownerOf } from "@/lib/okf";
 import { decodeParam } from "@/lib/request";
+import { TERM } from "@/lib/structure";
 
 type Props = PageProps<"/[bundle]/-/impact/[[...id]]">;
 
@@ -54,6 +55,8 @@ async function ImpactView({ params, searchParams }: Props) {
     id,
     article?.id,
   );
+
+  const terms = impact.termsUsedBy(id, article?.id);
 
   return (
     <>
@@ -126,6 +129,23 @@ async function ImpactView({ params, searchParams }: Props) {
           />
         ))}
       </Section>
+      {target.type !== TERM && (
+        <Section
+          title={article ? "この条で使っている用語" : "この文書で使っている用語"}
+          count={terms.length}
+          note="言葉の意味や範囲を変えるときは、用語の説明も直す必要がないか確かめてください。"
+        >
+          {terms.map((t) => (
+            <Row
+              key={t.concept.id}
+              name={name}
+              concept={t.concept}
+              passages={t.passages}
+              articles={bundle.articles[t.concept.id]}
+            />
+          ))}
+        </Section>
+      )}
       {otherArticles.length > 0 && (
         <details className="mt-8">
           <summary className="cursor-pointer font-semibold">
@@ -151,7 +171,7 @@ async function ImpactView({ params, searchParams }: Props) {
             影響しないとみなしたもの（{excluded.length}件）
           </summary>
           <p className="pt-3 text-sm text-muted">
-            つながってはいますが、途中の参照が別の条を指しているか、種類が「手続き」か「参考」です。
+            つながってはいますが、途中の参照が別の条を指しているか、種類が「手続き」「参考」「下位」のいずれかです。
           </p>
           <ul>
             {excluded.map((a) => (
