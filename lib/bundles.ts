@@ -73,6 +73,10 @@ const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/")
 export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;
 /** `-` を挟み、バンドル内の概念の URL と衝突しないようにする */
 export const reviewHref = (name: string) => `${bundleHref(name)}/-/review`;
+export const issuesHref = (name: string, show?: string, doc?: string) => {
+  const query = new URLSearchParams({ ...(show && { show }), ...(doc && { doc }) });
+  return `${bundleHref(name)}/-/issues${query.size > 0 ? `?${query}` : ""}`;
+};
 export const impactHref = (name: string, id?: string) =>
   `${bundleHref(name)}/-/impact${id ? `/${encodePath(id)}` : ""}`;
 export const historyHref = (name: string, id?: string) =>

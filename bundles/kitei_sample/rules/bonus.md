@@ -4,7 +4,7 @@ title: 賞与規程（案）
 description: 賞与の対象者、支給の時期、計算の方法を定める案。まだ効力はない。
 tags: [人事, 賞与, 人事評価, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:12:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:20:00Z" }
 sources:
   - id: labor-act
     resource: https://laws.e-gov.go.jp/law/322AC0000000049
@@ -76,9 +76,12 @@ x-sample-relations:
 
 # 検討中の論点 <a id="open-issues"></a>
 
-- 評価による差を、この案の大きさでよいとするか
-- 管理職は、部署の業績も計算に入れるか
-- 契約社員、パート、アルバイトに、賞与を支給するか
+| 番号 | 論点 | この案での置き方 |
+|---|---|---|
+| 1 | 管理職の賞与の計算に、部署の業績も入れるか | はじめは入れない。計算を簡単にするため、本人の評価だけを使う |
+| 2 | 契約社員、パート、アルバイトに、賞与を支給するか | 未定 |
+
+評価による差の大きさは、[人事評価規程（案）](evaluation.md#open-issues)にまとめている。
 
 # 確認が必要な点 <a id="legal"></a>
 

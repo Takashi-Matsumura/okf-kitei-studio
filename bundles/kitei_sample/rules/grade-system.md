@@ -4,7 +4,7 @@ title: 等級制度規程（案）
 description: 社員の等級の種類、昇級と降級の条件、決める人を定める案。まだ効力はない。
 tags: [人事, 等級, 昇級, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:12:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T07:20:00Z" }
 sources:
   - id: labor-act
     resource: https://laws.e-gov.go.jp/law/322AC0000000049
@@ -89,9 +89,11 @@ x-sample-relations:
 
 # 検討中の論点 <a id="open-issues"></a>
 
-- 等級ごとの基本給の範囲を、[給与規程（案）](pay.md#base)のとおりでよいとするか
-- 専門職等級の社員の宿泊費を、[出張旅費規程](travel-expenses.md#lodging)のどの区分とするか
-- 役職に就く[再雇用の契約社員](../terms/contract-employee.md#kinds)に、等級に代わる基準を置くか
+| 番号 | 論点 | この案での置き方 |
+|---|---|---|
+| 1 | 等級ごとの基本給の範囲を、いくらにするか | [給与規程（案）](pay.md#base)のとおりとする |
+
+専門職等級の社員の呼び方と宿泊費、契約社員の扱いは、用語の[等級](../terms/grades.md#open-issues)にまとめている。
 
 # 確認が必要な点 <a id="legal"></a>
 

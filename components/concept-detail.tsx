@@ -2,6 +2,7 @@ import Link from "next/link";
 import { stringify } from "yaml";
 import { submitVerify } from "@/app/[bundle]/actions";
 import { ConceptBody, TargetLink } from "@/components/concept-body";
+import { ScrollToHash } from "@/components/scroll-to-hash";
 import { VerifyForm } from "@/components/verify-form";
 import {
   conceptSource,
@@ -115,6 +116,7 @@ export function ConceptDetail({
 
       <div className="mt-8 grid gap-10 @[60rem]:grid-cols-[minmax(0,1fr)_20rem]">
         <article className="min-w-0">
+          <ScrollToHash key={c.id} />
           <ConceptBody body={c.body} resolve={resolve} hrefFor={hrefFor} />
         </article>
         <aside className="min-w-0 space-y-8 text-sm wrap-anywhere">
