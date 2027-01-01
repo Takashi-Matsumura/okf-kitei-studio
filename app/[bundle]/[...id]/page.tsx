@@ -82,6 +82,7 @@ async function ConceptView({ params, searchParams }: PageProps<"/[bundle]/[...id
           bundle={bundle}
           concept={concept}
           now={await requestTime()}
+          screen="full"
           hrefFor={(id) => conceptHref(name, id)}
           heading="h1"
           back={back}

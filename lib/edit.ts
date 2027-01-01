@@ -81,6 +81,12 @@ const line = (key: string, value: unknown) =>
     { version: "1.2", schema: "core", lineWidth: 0, blockQuote: false },
   ).trimEnd();
 
+const validName = (name: string) =>
+  name.length <= 100 && /^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(name);
+const NAME_ERROR = "名前は、空白や記号（. _ - 以外）を使わずに、100文字以内で入力してください。";
+/** 秒までの日時。文書の中の日時はこの形でそろえる */
+const timestamp = (at: number) => new Date(at).toISOString().replace(/\.\d+Z$/, "Z");
+
 export type EditResult =
   | { ok: true; raw: string; changed: boolean }
   | { ok: false; error: string };
@@ -117,9 +123,7 @@ export function applyEdit(
   if (draft.staleAfter && parseTimestamp(draft.staleAfter) === undefined) {
     return fail("再確認の期限は、2027-04-01 のような実在する日付で入力してください。");
   }
-  if (editor.name.length > 100 || !/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(editor.name)) {
-    return fail("編集者の名前は、空白や記号（. _ - 以外）を使わずに、100文字以内で入力してください。");
-  }
+  if (!validName(editor.name)) return fail(NAME_ERROR);
   if (!editor.always && isDeepStrictEqual(draft, old)) return { ok: true, raw: original, changed: false };
 
   const fields = new Map<string, string | undefined>();
@@ -138,10 +142,9 @@ export function applyEdit(
   );
   // 引用符がないと、日付型として読むツールがある
   set("stale_after", "staleAfter", (v) => `stale_after: ${JSON.stringify(v)}`);
-  const at = new Date(editor.at).toISOString().replace(/\.\d+Z$/, "Z");
   fields.set(
     "generated",
-    `generated: { by: ${JSON.stringify(`human:${editor.name}`)}, at: ${JSON.stringify(at)} }`,
+    `generated: { by: ${JSON.stringify(`human:${editor.name}`)}, at: ${JSON.stringify(timestamp(editor.at))} }`,
   );
 
   const yaml = replaceFields(head[1], fields);
@@ -162,6 +165,75 @@ export function applyEdit(
     !isDeepStrictEqual(others(after), others(before))
   ) {
     return fail("この内容では正しく保存できません。項目の書き方を確認してください。");
+  }
+  return {
+    ok: true,
+    raw: original.includes("\r\n") ? next.replace(/\n/g, "\r\n") : next,
+    changed: true,
+  };
+}
+
+/**
+ * 人が内容を確かめた記録（verified）を加える。本文とほかの項目は1文字も変えない。
+ * generated を変えないので、最終更新より後の確認として信頼度に数えられる（§5.3）。
+ * 同じ人の前の記録は置き換え、ほかの人の記録は残す。
+ */
+export function applyVerify(
+  file: string,
+  original: string,
+  checker: { name: string; at: number },
+): EditResult {
+  const fail = (error: string): EditResult => ({ ok: false, error });
+  const unsupported = "この文書の書式には、画面から確認の記録を付けられません。";
+  if (!validName(checker.name)) return fail(NAME_ERROR);
+  const raw = lf(original);
+  const before = parseConcept(file, raw).concept;
+  const head = raw.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  if (!before || !head) return fail(unsupported);
+
+  const { contents } = parseDocument(head[1], { version: "1.2", schema: "core" });
+  const pair = isMap(contents)
+    ? contents.items.find((i) => isScalar(i.key) && i.key.value === "verified")
+    : undefined;
+  const range = (pair?.value as { range?: [number, number, number] } | null | undefined)?.range;
+  const old = before.frontmatter.verified;
+  const by = `human:${checker.name}`;
+  const records = [
+    ...(Array.isArray(old) ? old : old ? [old] : []).filter((v) => v?.by !== by),
+    { by, at: timestamp(checker.at) },
+  ];
+  // 書き直すとコメントが消えたり、別の人の記録に付いたりするときは、手で直してもらう
+  if (range && isScalar(pair?.key) && pair.key.range) {
+    const text = head[1].slice(pair.key.range[1], range[records.length === 1 ? 1 : 2]);
+    if (/\s#/.test(text)) return fail(unsupported);
+  }
+  const write = (v: unknown) =>
+    stringify(v, {
+      version: "1.2",
+      schema: "core",
+      collectionStyle: "flow",
+      defaultStringType: "QUOTE_DOUBLE",
+      defaultKeyType: "PLAIN",
+      lineWidth: 0,
+    }).trimEnd();
+  const text =
+    records.length === 1
+      ? `verified: ${write(records[0])}`
+      : `verified:\n${records.map((r) => `  - ${write(r)}`).join("\n")}`;
+  const yaml = replaceFields(head[1], new Map([["verified", text]]));
+  if (yaml === undefined) return fail(unsupported);
+  const next = `---\n${yaml}\n---\n${raw.slice(head[0].length)}`;
+
+  // 読み直して、確認の記録だけが意図どおりに変わったことを確かめる
+  const after = parseConcept(file, next).concept;
+  if (
+    !after ||
+    !isDeepStrictEqual(after.frontmatter, { ...before.frontmatter, verified: records.length === 1 ? records[0] : records })
+  ) {
+    return fail(unsupported);
+  }
+  if (!after.verified.some((v) => v.by === by && v.current)) {
+    return fail("最終更新の日時（generated）が読み取れないか、今より先の日時のため、確認を記録しても「未確認」のままになります。先に文書を直してください。");
   }
   return {
     ok: true,

@@ -167,6 +167,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
             bundle={bundle}
             concept={concept}
             now={now}
+            screen="studio"
             hrefFor={(id) => studioHref(name, "doc", id)}
             heading="h2"
             action={
