@@ -93,7 +93,8 @@ export function applyEdit(
   file: string,
   original: string,
   input: Draft,
-  editor: { name: string; at: number },
+  /** always: 項目に変更がなくても generated を更新する */
+  editor: { name: string; at: number; always?: boolean },
 ): EditResult {
   const fail = (error: string): EditResult => ({ ok: false, error });
   const raw = lf(original);
@@ -119,7 +120,7 @@ export function applyEdit(
   if (editor.name.length > 100 || !/^[\p{L}\p{N}][\p{L}\p{N}._-]*$/u.test(editor.name)) {
     return fail("編集者の名前は、空白や記号（. _ - 以外）を使わずに、100文字以内で入力してください。");
   }
-  if (isDeepStrictEqual(draft, old)) return { ok: true, raw: original, changed: false };
+  if (!editor.always && isDeepStrictEqual(draft, old)) return { ok: true, raw: original, changed: false };
 
   const fields = new Map<string, string | undefined>();
   const set = (key: string, field: keyof Draft, text: (v: string) => string) => {

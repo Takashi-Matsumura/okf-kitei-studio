@@ -13,7 +13,14 @@ export type DiffLine = { kind: "same" | "add" | "remove" | "gap"; text: string }
  * 親フォルダにあるアプリのリポジトリ（公開されている）へ誤って記録しないよう、
  * 使うリポジトリを必ず明示する。利用者の Git の設定で結果が変わるのも防ぐ。
  */
-function git(repo: string, args: string[], env: Record<string, string> = {}) {
+const git = (repo: string, args: string[], env?: Record<string, string>) =>
+  gitBytes(repo, args, { env }).toString("utf8");
+
+function gitBytes(
+  repo: string,
+  args: string[],
+  { env = {}, input }: { env?: Record<string, string>; input?: string } = {},
+): Buffer {
   const inherited = Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_"));
   return execFileSync(
     "git",
@@ -28,9 +35,9 @@ function git(repo: string, args: string[], env: Record<string, string> = {}) {
     {
       cwd: repo,
       env: { ...Object.fromEntries(inherited), ...env } as NodeJS.ProcessEnv,
-      encoding: "utf8",
+      input: input ?? "",
       maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: "pipe",
     },
   );
 }
@@ -118,8 +125,36 @@ const SHOW = ["show", "--format=", "--first-parent", "--diff-merges=first-parent
 export const changedFiles = (repo: string, rev: string, target: string) =>
   git(repo, [...SHOW, "--name-only", "-z", rev, "--", target]).split("\0").filter(Boolean);
 
-export function diffOf(repo: string, rev: string, file: string): DiffLine[] {
-  const out = git(repo, [...SHOW, "--no-color", "--no-ext-diff", "--no-textconv", "--unified=3", rev, "--", file]);
+const DIFF = ["--no-color", "--no-ext-diff", "--no-textconv", "--unified=3"];
+
+export const diffOf = (repo: string, rev: string, file: string) =>
+  parseDiff(git(repo, [...SHOW, ...DIFF, rev, "--", file]));
+
+/** 今のファイルを next に置き換えたときの差分。何も書き込まない */
+export function diffAgainst(repo: string, file: string, next: string): DiffLine[] {
+  try {
+    gitBytes(repo, ["diff", "--no-index", ...DIFF, "--", path.join(repo, file), "-"], { input: next });
+    return [];
+  } catch (e) {
+    // --no-index は、違いがあると終了コード 1 を返す
+    const { status, stdout } = e as { status?: number; stdout?: Buffer };
+    if (status !== 1 || !stdout?.length) throw e;
+    return parseDiff(stdout.toString("utf8"));
+  }
+}
+
+/** その版の原文。ファイルがないときと、UTF-8 でないときは undefined */
+export function contentAt(repo: string, rev: string, file: string) {
+  try {
+    const bytes = gitBytes(repo, ["cat-file", "blob", `${rev}:${file}`]);
+    const text = bytes.toString("utf8");
+    return Buffer.from(text).equals(bytes) ? text : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function parseDiff(out: string): DiffLine[] {
   const lines: DiffLine[] = [];
   let started = false;
   for (const l of out.split("\n")) {
