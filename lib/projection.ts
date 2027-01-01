@@ -94,7 +94,7 @@ export function pinch(v: View, from: [Point, Point], to: [Point, Point]): View {
 
 /** 点の基本の半径。文書が多いほど小さくする */
 export const nodeRadius = (count: number) =>
-  clamp(76 / Math.sqrt(Math.max(count, 1)), 6, 12);
+  clamp(65 / Math.sqrt(Math.max(count, 1)), 6, 12);
 
 export function project(
   point: Point3,

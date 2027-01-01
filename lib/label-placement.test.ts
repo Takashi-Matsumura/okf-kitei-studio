@@ -93,12 +93,11 @@ test("つながる文書だけの表示では、ほとんどの名前が表示�
     const near = neighborsOf(id, kitei.edges);
     const items = kitei.items.filter((i) => near.has(i.id));
     const points = fit(items.map((i) => kitei.positions[i.id]));
-    const labels = place({
-      ...kitei,
-      items,
-      positions: Object.fromEntries(items.map((i, n) => [i.id, points[n]])),
-      edges: kitei.edges.filter((e) => near.has(e.from) && near.has(e.to)),
-    });
+    const edges = kitei.edges.filter((e) => near.has(e.from) && near.has(e.to));
+    const positions = Object.fromEntries(items.map((i, n) => [i.id, points[n]]));
+    // 画面と同じく、名前が隠れにくい向きを選んでから測る
+    const view = initialView(items.map((i) => ({ ...i, position: positions[i.id] })), edges, WIDTH, HEIGHT);
+    const labels = place({ ...kitei, items, positions, edges }, view);
     assert.ok(labels.filter((l) => l.hidden).length <= 1, id);
   }
 });

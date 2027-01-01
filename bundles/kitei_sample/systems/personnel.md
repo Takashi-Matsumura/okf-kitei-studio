@@ -4,9 +4,10 @@ title: 人事制度（案）
 description: 働き方、等級、評価、給与、賞与、役職のねらいと、つながりの全体像の案。まだ効力はない。
 tags: [人事, 制度, 等級, 人事評価, 給与, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T21:01:00Z" }
 x-sample-owner: 人事部
 x-sample-relations:
+  - { to: health.md, type: 参考 }
   - { to: ../terms/transfer.md, type: 用語 }
   - { to: ../rules/organization.md, type: 参考 }
   - { to: ../rules/work-rules.md, type: 下位 }
@@ -42,6 +43,8 @@ x-sample-relations:
 | 賞与 | 業績と評価に、どう報いるか | [賞与規程（案）](../rules/bonus.md) |
 | 役職 | だれに組織を任せるか | [管理職規程（案）](../rules/managers.md) |
 | 慶弔 | 結婚や不幸のときに、どう支えるか | [慶弔見舞金規程](../rules/condolence.md) |
+
+健康診断、休職、復職は、[安全と健康の制度（案）](health.md)で扱う。
 
 # つながり <a id="flow"></a>
 

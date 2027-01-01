@@ -475,7 +475,14 @@ export function Explorer({
                                 {i.due ?? "—"}
                               </td>
                               <td className="px-2 py-2.5 text-attention">
-                                {i.attention.length > 0 && `⚠ ${i.attention.join("・")}`}
+                                {i.attention.map((a, n) => (
+                                  // 言葉の途中で折り返さない
+                                  <span key={a} className="inline-block whitespace-nowrap">
+                                    {n === 0 && "⚠ "}
+                                    {a}
+                                    {n < i.attention.length - 1 && "・"}
+                                  </span>
+                                ))}
                               </td>
                             </tr>
                           ))}

@@ -16,10 +16,12 @@ test("「所属長」を直接参照する概念を、条文とともに挙げ�
     "procedures/approval-request",
     "procedures/business-trip",
     "rules/information-security",
+    "rules/leave-of-absence",
     "rules/remote-work",
     "rules/rule-management",
     "rules/travel-expenses",
     "rules/work-rules",
+    "systems/compliance",
     "terms/affiliation",
     "terms/manager",
     "terms/organization",
@@ -94,7 +96,7 @@ test("参照の種類で間接参照を絞り込む", () => {
   assert.deepEqual(impact.count("procedures/approval-request"), {
     direct: 1,
     indirect: 0,
-    before: 59,
+    before: 66,
   });
   assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
     "faq/evaluation-and-pay",

@@ -31,12 +31,12 @@ test("残り日数は日本時間の日付で数える", () => {
 test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => {
   const b = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
   const items = reviewItems(b.concepts, now);
-  assert.equal(items.length, 62);
+  assert.equal(items.length, 69);
   assert.ok(!items.some((i) => i.id === "rules/travel-expenses-2023"));
   assert.equal(items[0].id, "rules/information-security");
   assert.equal(items[0].owner, "情報システム部");
   // 期限のない案は、最後にまとまる
-  assert.deepEqual(items.slice(-50).map((i) => i.id).sort(), [
+  assert.deepEqual(items.slice(-57).map((i) => i.id).sort(), [
     "duties/departments",
     "duties/organization-list",
     "duties/posts",
@@ -47,10 +47,17 @@ test("規程サンプル: 廃止を除き、期限の早い順に並ぶ", () => 
     "rules/evaluation",
     "rules/generative-ai-draft",
     "rules/grade-system",
+    "rules/harassment",
+    "rules/health-and-safety",
+    "rules/leave-of-absence",
     "rules/managers",
     "rules/organization",
     "rules/pay",
+    "rules/whistleblowing",
+    "systems/compliance",
     "systems/expenses",
+    "systems/health",
+    "systems/information",
     "systems/personnel",
     "systems/roles-and-decisions",
     "terms/affiliation",

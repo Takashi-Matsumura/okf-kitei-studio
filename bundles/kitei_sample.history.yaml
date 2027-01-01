@@ -572,3 +572,58 @@
     log.md:
       - was: ""
         now: "* **Creation**: [組織規程](rules/organization.md)、[組織の一覧](duties/organization-list.md)と、用語の[所属](terms/affiliation.md)、[異動](terms/transfer.md)、[会議体](terms/meeting-body.md)の案を追加。分掌を組織規程の別表とし、[組織](terms/organization.md)に人とのつながりを加えた。人の確認は未実施。\n"
+
+- at: "2027-01-02T06:06:00+09:00"
+  author: ai-assistant
+  message: 情報管理、コンプライアンス、安全と健康の制度と、規程4本の案を追加する（人の確認は未実施）
+  new:
+    - systems/information.md
+    - systems/compliance.md
+    - systems/health.md
+    - rules/whistleblowing.md
+    - rules/harassment.md
+    - rules/health-and-safety.md
+    - rules/leave-of-absence.md
+  edit:
+    rules/generative-ai-draft.md:
+      - was: "at: \"2026-12-01T05:00:00Z\" }"
+        now: "at: \"2027-01-01T21:01:00Z\" }"
+      - was: "x-sample-relations:\n"
+        now: "x-sample-relations:\n  - { to: ../systems/information.md, type: 上位 }\n"
+      - was: "による決議を経ていない。"
+        now: "による決議を経ていない。[情報管理の制度（案）](../systems/information.md)の一部である。"
+    systems/roles-and-decisions.md:
+      - was: "at: \"2027-01-01T20:40:00Z\" }"
+        now: "at: \"2027-01-01T21:01:00Z\" }"
+      - was: "  - { to: ../rules/rule-management.md, type: 参考 }"
+        now: "  - { to: ../rules/rule-management.md, type: 下位 }"
+      - was: "| だれが、いくらまで決めてよいか | [職務権限規程](../rules/authority.md#approvers) |\n"
+        now: "| だれが、いくらまで決めてよいか | [職務権限規程](../rules/authority.md#approvers) |\n| 規程を、だれが決め、いつ見直すか | [規程管理規程](../rules/rule-management.md) |\n"
+    systems/personnel.md:
+      - was: "at: \"2027-01-01T20:40:00Z\" }"
+        now: "at: \"2027-01-01T21:01:00Z\" }"
+      - was: "x-sample-relations:\n"
+        now: "x-sample-relations:\n  - { to: health.md, type: 参考 }\n"
+      - was: "| [慶弔見舞金規程](../rules/condolence.md) |\n"
+        now: "| [慶弔見舞金規程](../rules/condolence.md) |\n\n健康診断、休職、復職は、[安全と健康の制度（案）](health.md)で扱う。\n"
+    duties/departments.md:
+      - was: "at: \"2027-01-01T20:40:00Z\" }"
+        now: "at: \"2027-01-01T21:01:00Z\" }"
+      - was: "  - { to: ../rules/information-security.md, type: 参考 }\n"
+        now: "  - { to: ../rules/information-security.md, type: 参考 }\n  - { to: ../rules/whistleblowing.md, type: 参考 }\n  - { to: ../rules/harassment.md, type: 参考 }\n  - { to: ../rules/health-and-safety.md, type: 参考 }\n  - { to: ../rules/leave-of-absence.md, type: 参考 }\n"
+      - was: "稟議の受付と記録 | [規程管理規程](../rules/rule-management.md)、[職務権限規程](../rules/authority.md) |"
+        now: "稟議の受付と記録、内部通報の受付 | [規程管理規程](../rules/rule-management.md)、[職務権限規程](../rules/authority.md)、[内部通報規程（案）](../rules/whistleblowing.md#contact) |"
+      - was: "慶弔の届出の受付 |"
+        now: "慶弔の届出の受付、健康診断と休職の手続き、ハラスメントの相談 |"
+      - was: "[慶弔見舞金規程](../rules/condolence.md) |"
+        now: "[慶弔見舞金規程](../rules/condolence.md)、[安全衛生管理規程（案）](../rules/health-and-safety.md)、[休職・復職規程（案）](../rules/leave-of-absence.md)、[ハラスメント防止規程（案）](../rules/harassment.md#consultation) |"
+    index.md:
+      - was: "勤務、情報管理について"
+        now: "勤務、健康、コンプライアンス、情報管理について"
+      - was: "* [経費の制度（案）](systems/expenses.md) - 立替経費と出張旅費のねらいと全体像。\n"
+        now: "* [経費の制度（案）](systems/expenses.md) - 立替経費と出張旅費のねらいと全体像。\n* [情報管理の制度（案）](systems/information.md) - 情報の区分、事故の報告、生成AIのねらいと全体像。\n* [コンプライアンスの制度（案）](systems/compliance.md) - 内部通報とハラスメント防止のねらいと全体像。\n* [安全と健康の制度（案）](systems/health.md) - 健康診断から復職までのねらいと全体像。\n"
+      - was: "* [組織規程（案）](rules/organization.md) - 組織の種類、設置と廃止、所属と異動、会議体。\n"
+        now: "* [組織規程（案）](rules/organization.md) - 組織の種類、設置と廃止、所属と異動、会議体。\n* [内部通報規程（案）](rules/whistleblowing.md) - 通報の窓口、調査、通報した人の保護。\n* [ハラスメント防止規程（案）](rules/harassment.md) - してはならない言動、相談と対応。\n* [安全衛生管理規程（案）](rules/health-and-safety.md) - 健康診断、ストレスチェック、働きすぎの防止。\n* [休職・復職規程（案）](rules/leave-of-absence.md) - 病気やけがで長く休むときと、戻るときの決まり。\n"
+    log.md:
+      - was: "[組織](terms/organization.md)に人とのつながりを加えた。人の確認は未実施。\n"
+        now: "[組織](terms/organization.md)に人とのつながりを加えた。人の確認は未実施。\n* **Creation**: [情報管理の制度](systems/information.md)、[コンプライアンスの制度](systems/compliance.md)、[安全と健康の制度](systems/health.md)と、[内部通報規程](rules/whistleblowing.md)、[ハラスメント防止規程](rules/harassment.md)、[安全衛生管理規程](rules/health-and-safety.md)、[休職・復職規程](rules/leave-of-absence.md)の案を追加。規程管理規程を、分担と決裁の制度につないだ。人の確認は未実施。\n"
