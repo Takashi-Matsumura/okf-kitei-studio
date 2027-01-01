@@ -58,7 +58,7 @@ test("リンクのある文書の中でも、リンクのない条文を拾う",
 
 test("「部長」を調べるとき、「本部長」「副本部長」だけの箇所は拾わない", () => {
   const r = impact.of("terms/director");
-  assert.deepEqual(ids(r.unlinked), ["rules/authority", "terms/department-head"]);
+  assert.deepEqual(ids(r.unlinked), ["duties/departments", "rules/authority", "terms/department-head"]);
   const found = [...r.direct, ...r.unlinked].flatMap((a) => a.passages).filter((p) => p.unlinked);
   assert.ok(found.length > 0);
   for (const p of found) assert.match(p.text, /(?<!本)部長/);
@@ -92,7 +92,7 @@ test("参照の種類で間接参照を絞り込む", () => {
   assert.deepEqual(impact.count("procedures/approval-request"), {
     direct: 1,
     indirect: 0,
-    before: 47,
+    before: 54,
   });
   assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
     "faq/evaluation-and-pay",
@@ -127,9 +127,23 @@ test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
 
 test("条を選ぶと、その条か文書全体への参照だけを挙げる", () => {
   const at = (article: string) => impact.of("rules/travel-expenses", article);
-  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
-  assert.deepEqual(ids(at("allowance").direct), []);
+  assert.deepEqual(ids(at("lodging").direct), ["duties/departments", "faq/hotel-limit", "procedures/business-trip", "systems/expenses", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
+  assert.deepEqual(ids(at("allowance").direct), ["duties/departments", "systems/expenses"]);
   assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
+});
+
+test("使っている用語を、文書全体か条ごとに挙げる", () => {
+  const used = (article?: string) => ids(impact.termsUsedBy("rules/information-security", article));
+  assert.deepEqual(used(), ["terms/department-head"]);
+  assert.deepEqual(used("classification"), ["terms/department-head"]);
+  assert.deepEqual(used("removal"), []);
+});
+
+test("制度を変えると、その制度に属する規程が候補になる", () => {
+  const direct = ids(impact.of("systems/personnel").direct);
+  for (const id of ["bonus", "evaluation", "grade-system", "managers", "pay"]) {
+    assert.ok(direct.includes(`rules/${id}`), id);
+  }
 });
 
 test("間接参照は、条のつながりだけをたどる", () => {

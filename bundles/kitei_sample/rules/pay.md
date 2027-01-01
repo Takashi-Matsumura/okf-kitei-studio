@@ -4,7 +4,7 @@ title: 給与規程（案）
 description: 等級ごとの基本給、昇給、役職手当、割増賃金、支払日を定める案。まだ効力はない。
 tags: [人事, 給与, 昇給, 手当, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:20:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
 sources:
   - id: labor-act
     resource: https://laws.e-gov.go.jp/law/322AC0000000049
@@ -17,6 +17,7 @@ sources:
     title: 会社法（e-Gov法令検索）
 x-sample-owner: 人事部
 x-sample-relations:
+  - { to: ../systems/personnel.md, type: 上位 }
   - { to: ../terms/pay.md, type: 用語 }
   - { to: ../terms/employee.md, type: 用語 }
   - { to: ../terms/grades.md, type: 用語 }
@@ -32,7 +33,7 @@ x-sample-relations:
 
 # この文書の位置づけ
 
-架空の会社で検討している案の例であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。効力はない。金額、日付、割合は、すべて説明のために作ったもので、世間の相場を示すものではない。
+架空の会社で検討している案の例であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。[人事制度（案）](../systems/personnel.md)の一部である。効力はない。金額、日付、割合は、すべて説明のために作ったもので、世間の相場を示すものではない。
 
 # 第1条（目的） <a id="purpose"></a>
 

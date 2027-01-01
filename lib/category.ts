@@ -1,5 +1,6 @@
 // 用語などのカテゴリ。増えても迷わないよう、一覧の見出しと、グラフのまとめ表示に使う。
 import type { Edge } from "./okf.ts";
+import { byType } from "./structure.ts";
 
 type Node = { id: string; title: string; type: string; category?: string };
 
@@ -22,7 +23,11 @@ export function groupByCategory(nodes: Node[], edges: Edge[]) {
     if (from && to && from !== to) merged.set(`${from} ${to}`, { from, to });
   }
   return {
-    groups: [...groups].map(([category, members]) => ({ id: groupId(category), category, members })),
+    groups: [...groups].map(([category, members]) => ({
+      id: groupId(category),
+      category,
+      members,
+    })),
     shownAs,
     edges: [...merged.values()],
   };
@@ -34,12 +39,15 @@ export const neighborsOf = (id: string, edges: Edge[]) =>
 
 /**
  * 一覧を種類とカテゴリで区切る。カテゴリと同じ題名の文書は、入口として先頭に置く。
- * カテゴリがまったくなければ、区切らずに1つで返す
+ * 種類が1つでカテゴリもなければ、区切らずに1つで返す
  */
-export function sectionsOf<T extends Node>(items: T[]): { label?: string; items: T[] }[] {
-  if (!items.some((i) => i.category)) return [{ items }];
+export function sectionsOf<T extends Node>(
+  items: T[],
+): { label?: string; category?: string; items: T[] }[] {
+  if (!items.some((i) => i.category) && new Set(items.map((i) => i.type)).size < 2)
+    return [{ items }];
   const byName = (a: string, b: string) => a.localeCompare(b, "ja");
-  return [...new Set(items.map((i) => i.type))].sort(byName).flatMap((type) => {
+  return [...new Set(items.map((i) => i.type))].sort(byType).flatMap((type) => {
     const same = items.filter((i) => i.type === type);
     const categories = [...new Set(same.flatMap((i) => i.category ?? []))].sort(byName);
     if (categories.length === 0) return [{ label: type, items: same }];
@@ -47,6 +55,7 @@ export function sectionsOf<T extends Node>(items: T[]): { label?: string; items:
     return [
       ...categories.map((c) => ({
         label: `${type}：${c}`,
+        category: c,
         items: same
           .filter((i) => i.category === c)
           .sort((a, b) => Number(b.title === c) - Number(a.title === c)),

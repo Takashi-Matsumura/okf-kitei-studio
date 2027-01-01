@@ -4,9 +4,10 @@ title: 人事評価規程（案）
 description: 人事評価の対象、期間、項目、評価者、結果の使い方を定める案。まだ効力はない。
 tags: [人事, 人事評価, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T07:20:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T20:00:00Z" }
 x-sample-owner: 人事部
 x-sample-relations:
+  - { to: ../systems/personnel.md, type: 上位 }
   - { to: ../terms/grades.md, type: 用語 }
   - { to: ../terms/employee.md, type: 用語 }
   - { to: ../terms/superior.md, type: 用語 }
@@ -24,7 +25,7 @@ x-sample-relations:
 
 # この文書の位置づけ
 
-架空の会社で検討している案の例であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。効力はない。金額、日付、割合、段階は、すべて説明のために作ったものである。
+架空の会社で検討している案の例であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。[人事制度（案）](../systems/personnel.md)の一部である。効力はない。金額、日付、割合、段階は、すべて説明のために作ったものである。
 
 # 第1条（目的） <a id="purpose"></a>
 

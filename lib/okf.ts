@@ -335,6 +335,14 @@ function extra(c: Concept, name: string): string | undefined {
   const key = Object.keys(c.frontmatter).find((k) => k.startsWith("x-") && k.endsWith(`-${name}`));
   return key ? text(c.frontmatter[key]) : undefined;
 }
+/** 参照の種類。独自項目 `x-<作成者>-relations` に書かれた、形の正しいものだけを返す */
+export function relationsOf(c: Concept): { to: string; type: string }[] {
+  const key = Object.keys(c.frontmatter).find((k) => /^x-.+-relations$/.test(k));
+  const listed = key ? c.frontmatter[key] : undefined;
+  return (Array.isArray(listed) ? listed : []).flatMap((r) =>
+    typeof r?.to === "string" && typeof r.type === "string" ? [{ to: r.to, type: r.type }] : [],
+  );
+}
 /** 主管部署 */
 export const ownerOf = (c: Concept) => extra(c, "owner");
 /** 主な分類。`tags` は複数あり、どれが主かを示せないため、別に持つ */

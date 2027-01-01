@@ -26,6 +26,8 @@ import { categoryOf, freshness, parseTimestamp } from "@/lib/okf";
 import { countIssues, FILTERS, filterIssues, openIssues } from "@/lib/open-issues";
 import { decodeParam } from "@/lib/request";
 import { reviewItems } from "@/lib/review";
+import { parentsOf } from "@/lib/parents";
+import { TERM } from "@/lib/structure";
 
 export function generateStaticParams() {
   const names = listBundles();
@@ -87,11 +89,20 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
     bundle.concepts.map((c) => c.id),
     bundle.edges,
   );
+  // 用語を除いて描くときは、用語に引かれて固まらないよう、文書だけで位置を決める
+  const docPositions = layoutGraph(
+    bundle.concepts.filter((c) => c.type !== TERM).map((c) => c.id),
+    bundle.edges.filter((e) =>
+      [e.from, e.to].every((id) => bundle.concepts.find((c) => c.id === id)!.type !== TERM),
+    ),
+  );
+  const parents = parentsOf(bundle);
   const items = bundle.concepts.map((c) => ({
     id: c.id,
     href: conceptHref(name, c.id),
     studioHref: studioHref(name, "doc", c.id, category),
     category: categoryOf(c),
+    parent: parents[c.id][0],
     due: c.staleAfter && formatDay(c.staleAfter),
     title: c.title,
     type: c.type,
@@ -178,6 +189,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
         category={category}
         categoryLinks={categoryLinks}
         groupPositions={groupPositions}
+        docPositions={docPositions}
         view={view}
         selected={concept?.id}
         tabs={tabs}

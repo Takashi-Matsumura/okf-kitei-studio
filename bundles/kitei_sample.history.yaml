@@ -429,3 +429,63 @@
     log.md:
       - was: ""
         now: "* **Update**: 規程の案の「検討中の論点」を、論点と案の表にそろえ、重なっていた論点を1か所にまとめた。人の確認は未実施。\n"
+
+- at: "2027-01-02T05:05:00+09:00"
+  author: ai-assistant
+  message: 制度と分掌の案を追加し、人事の規程を人事制度とつなぐ（人の確認は未実施）
+  new:
+    - systems/personnel.md
+    - systems/roles-and-decisions.md
+    - systems/expenses.md
+    - duties/departments.md
+    - duties/posts.md
+    - terms/system.md
+    - terms/division-of-duties.md
+  edit:
+    rules/grade-system.md:
+      - was: "at: \"2027-01-01T07:20:00Z\" }"
+        now: "at: \"2027-01-01T20:00:00Z\" }"
+      - was: ""
+        now: "  - { to: ../systems/personnel.md, type: 上位 }\n"
+      - was: ""
+        now: "[人事制度（案）](../systems/personnel.md)の一部である。"
+    rules/managers.md:
+      - was: "at: \"2027-01-01T07:20:00Z\" }"
+        now: "at: \"2027-01-01T20:00:00Z\" }"
+      - was: ""
+        now: "  - { to: ../systems/personnel.md, type: 上位 }\n"
+      - was: ""
+        now: "[人事制度（案）](../systems/personnel.md)の一部である。"
+    rules/evaluation.md:
+      - was: "at: \"2027-01-01T07:20:00Z\" }"
+        now: "at: \"2027-01-01T20:00:00Z\" }"
+      - was: ""
+        now: "  - { to: ../systems/personnel.md, type: 上位 }\n"
+      - was: ""
+        now: "[人事制度（案）](../systems/personnel.md)の一部である。"
+    rules/pay.md:
+      - was: "at: \"2027-01-01T07:20:00Z\" }"
+        now: "at: \"2027-01-01T20:00:00Z\" }"
+      - was: ""
+        now: "  - { to: ../systems/personnel.md, type: 上位 }\n"
+      - was: ""
+        now: "[人事制度（案）](../systems/personnel.md)の一部である。"
+    rules/bonus.md:
+      - was: "at: \"2027-01-01T07:20:00Z\" }"
+        now: "at: \"2027-01-01T20:00:00Z\" }"
+      - was: ""
+        now: "  - { to: ../systems/personnel.md, type: 上位 }\n"
+      - was: ""
+        now: "[人事制度（案）](../systems/personnel.md)の一部である。"
+    index.md:
+      - was: "規程・手順・用語。役員"
+        now: "制度・規程・分掌・手順・用語。役員"
+      - was: ""
+        now: "# 制度\n\n* [人事制度（案）](systems/personnel.md) - 働き方、等級、評価、給与、賞与、役職のねらいと全体像。\n* [分担と決裁の制度（案）](systems/roles-and-decisions.md) - 仕事の分担と決裁のねらいと全体像。\n* [経費の制度（案）](systems/expenses.md) - 立替経費と出張旅費のねらいと全体像。\n\n"
+      - was: ""
+        now: "# 分掌\n\n* [業務分掌（案）](duties/departments.md) - 部ごとに受け持つ仕事。\n* [職務分掌（案）](duties/posts.md) - 役職ごとに受け持つ段階。\n\n"
+      - was: ""
+        now: "* [制度](terms/system.md) - 仕組みの全体。規程、分掌、手順との違い（案）。\n* [分掌](terms/division-of-duties.md) - 仕事を分けて受け持つこと。業務分掌、職務分掌、職務権限の違い（案）。\n"
+    log.md:
+      - was: ""
+        now: "## 2027-01-02\n* **Creation**: [人事制度](systems/personnel.md)、[分担と決裁の制度](systems/roles-and-decisions.md)、[経費の制度](systems/expenses.md)、[業務分掌](duties/departments.md)、[職務分掌](duties/posts.md)と、用語の[制度](terms/system.md)、[分掌](terms/division-of-duties.md)の案を追加。人事の規程の案を、人事制度とつないだ。人の確認は未実施。\n\n"

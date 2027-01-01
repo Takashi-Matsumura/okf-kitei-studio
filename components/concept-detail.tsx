@@ -21,6 +21,8 @@ import {
   TRUST_LABEL,
 } from "@/lib/labels";
 import { sectionsOf } from "@/lib/category";
+import { parentsOf } from "@/lib/parents";
+import { TERM } from "@/lib/structure";
 import { type Bundle, categoryOf, type Concept, freshness, linkResolver } from "@/lib/okf";
 import { formatTime } from "@/lib/time";
 
@@ -59,6 +61,9 @@ export function ConceptDetail({
     bundle.concepts.filter((x) => pick.includes(x.id));
   const outgoing = related(bundle.edges.filter((e) => e.from === c.id).map((e) => e.to));
   const incoming = related(bundle.edges.filter((e) => e.to === c.id).map((e) => e.from));
+  const parents = parentsOf(bundle);
+  const upper = related(parents[c.id]);
+  const lower = bundle.concepts.filter((x) => parents[x.id].includes(c.id));
   const category = categoryOf(c);
   const siblings = category
     ? sectionsOf(
@@ -204,6 +209,8 @@ export function ConceptDetail({
               </ul>
             </Section>
           )}
+          <Related title="上位の文書" items={upper} hrefFor={hrefFor} />
+          <Related title="下位の文書" items={lower} hrefFor={hrefFor} />
           {siblings.length > 1 && (
             <Related
               title={`同じカテゴリ（${category}）`}
@@ -212,7 +219,16 @@ export function ConceptDetail({
               hrefFor={hrefFor}
             />
           )}
-          <Related title="参照先" items={outgoing} hrefFor={hrefFor} />
+          <Related
+            title="参照先の文書"
+            items={outgoing.filter((x) => x.type !== TERM)}
+            hrefFor={hrefFor}
+          />
+          <Related
+            title="使っている用語"
+            items={outgoing.filter((x) => x.type === TERM)}
+            hrefFor={hrefFor}
+          />
           <Related title="参照元" items={incoming} hrefFor={hrefFor} />
           <p>
             <Link className="link" href={impactHref(name, c.id)}>

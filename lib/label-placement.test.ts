@@ -5,6 +5,7 @@ import { groupByCategory, neighborsOf } from "./category.ts";
 import { initialView } from "./initial-view.ts";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
 import { fit, layoutGraph, type Point3 } from "./layout.ts";
+import { TERM } from "./structure.ts";
 import { categoryOf, type Edge, loadBundleFrom } from "./okf.ts";
 import { centerOn, INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
 
@@ -65,7 +66,7 @@ for (const s of [...samples, many]) {
 }
 
 const [kitei, acme] = samples;
-/** はじめに開いた画面。カテゴリごとにまとめて描く */
+/** はじめに開いた画面では用語を除き、「すべて」ではカテゴリごとにまとめて描く */
 const { concepts } = loadBundleFrom(path.join(import.meta.dirname, "../bundles/kitei_sample"));
 const grouped = groupByCategory(
   concepts.map((c) => ({ ...c, category: categoryOf(c) })),
@@ -78,6 +79,13 @@ const overview = sample(
     ...grouped.groups.map((g) => ({ id: g.id, title: `${g.category}（${g.members.length}件）` })),
   ],
   grouped.edges,
+);
+
+const isDoc = new Set(concepts.filter((c) => c.type !== TERM).map((c) => c.id));
+const documents = sample(
+  "kitei_sample（文書だけ）",
+  concepts.filter((c) => isDoc.has(c.id)),
+  kitei.edges.filter((e) => isDoc.has(e.from) && isDoc.has(e.to)),
 );
 
 test("つながる文書だけの表示では、ほとんどの名前が表示される", () => {
@@ -95,7 +103,7 @@ test("つながる文書だけの表示では、ほとんどの名前が表示�
   }
 });
 
-for (const s of [overview, acme]) {
+for (const s of [documents, acme]) {
   test(`${s.name}: 最初の向きでは、すべての名前が枠内に表示される`, () => {
     const items = s.items.map((i) => ({ ...i, position: s.positions[i.id] }));
     const view = initialView(items, s.edges, WIDTH, HEIGHT);
@@ -105,6 +113,12 @@ for (const s of [overview, acme]) {
     }
   });
 }
+
+test("すべてをまとめた表示でも、隠れる名前は2つまで", () => {
+  const items = overview.items.map((i) => ({ ...i, position: overview.positions[i.id] }));
+  const labels = place(overview, initialView(items, overview.edges, WIDTH, HEIGHT));
+  assert.ok(labels.filter((l) => l.hidden).length <= 2);
+});
 
 test("配置は毎回同じで、半径1の球に収まり、点どうしが離れている", () => {
   for (const { items, edges, positions } of [...samples, many]) {
