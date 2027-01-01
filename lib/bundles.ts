@@ -1,7 +1,8 @@
 import path from "node:path";
 import { cache } from "react";
 import { readBundle } from "./okf";
-import { changedFiles, diffOf, history } from "./repo";
+import { changedFiles, contentAt, diffAgainst, diffOf, history } from "./repo";
+import { planRestore } from "./restore";
 import { listNames, openStore, readFiles, seed } from "./store";
 
 // 開発サーバがこのファイルを読み込み直しても、接続を増やさない
@@ -53,6 +54,20 @@ export const diffsOf = (name: string, rev: string, file?: string) =>
     file: f.slice(name.length + 1),
     lines: diffOf(store().repo, rev, f),
   }));
+
+/** rev の版に戻したときの結果。rev は URL 由来なので、この文書の履歴にあるものだけを使う */
+export function restoreOf(name: string, id: string, rev: string, editor: { name: string; at: number }) {
+  const source = conceptSource(name, id);
+  const version = source && historyOf(name, source.concept.file).find((c) => c.rev === rev);
+  if (!source || !version) return null;
+  const { bundle, contents, concept, raw } = source;
+  const old = contentAt(store().repo, rev, `${name}/${concept.file}`);
+  return { raw, version, plan: planRestore(name, bundle, contents, concept.file, old, editor) };
+}
+
+/** 今の文書を next に置き換えたときの差分 */
+export const diffTo = (name: string, file: string, next: string) =>
+  diffAgainst(store().repo, `${name}/${file}`, next);
 
 const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/");
 export const bundleHref = (name: string) => `/${encodeURIComponent(name)}`;

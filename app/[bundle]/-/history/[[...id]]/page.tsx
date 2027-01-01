@@ -2,17 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { submitRestore } from "@/app/[bundle]/actions";
 import { formatTime } from "@/components/concept-detail";
+import { Icon } from "@/components/icon";
 import { PageTitle } from "@/components/page-title";
+import { RestoreForm } from "@/components/restore-form";
 import {
   bundleHref,
   conceptHref,
   diffsOf,
+  diffTo,
+  EDITABLE,
   historyHref,
   historyOf,
   listBundles,
   loadBundle,
+  restoreOf,
 } from "@/lib/bundles";
+import { fingerprint } from "@/lib/edit";
+import { requestTime } from "@/lib/now";
 import { type DiffLine, LOG_LIMIT } from "@/lib/repo";
 import { decodeParam } from "@/lib/request";
 
@@ -35,7 +43,7 @@ export default function Page({ params, searchParams }: Props) {
 
 async function HistoryView({ params, searchParams }: Props) {
   const { bundle: rawName, id: segments = [] } = await params;
-  const { rev, doc } = await searchParams;
+  const { rev, doc, restore } = await searchParams;
   const name = decodeParam(rawName);
   const bundle = loadBundle(name);
   if (!bundle) notFound();
@@ -47,6 +55,13 @@ async function HistoryView({ params, searchParams }: Props) {
   // rev は URL 由来。履歴にあるものだけを Git に渡す
   const selected = commits.find((c) => c.rev === rev) ?? commits[0];
   const diffs = selected ? diffsOf(name, selected.rev, concept?.file) : [];
+  // 名前は、保存するときに入力された編集者に置き換わる
+  const target =
+    EDITABLE && concept && selected
+      ? restoreOf(name, concept.id, selected.rev, { name: "戻した人", at: await requestTime() })
+      : null;
+  const plan = target?.plan;
+  const restoring = restore === "1" && rev === selected?.rev && plan?.kind === "ready";
   const back = concept?.id ?? (typeof doc === "string" ? doc : undefined);
   const hrefOf = (to: string) =>
     `${historyHref(name, concept?.id)}?${new URLSearchParams({ rev: to, ...(!concept && back && { doc: back }) })}`;
@@ -105,25 +120,61 @@ async function HistoryView({ params, searchParams }: Props) {
             <p className="mt-1 text-sm text-muted">
               {selected.author}・{formatTime(selected.at)}・<code>{selected.rev.slice(0, 7)}</code>
             </p>
-            {diffs.map(({ file, lines }) => {
-              const target = bundle.concepts.find((c) => c.file === file);
+            {concept && target && plan?.kind === "ready" && restoring && (
+              <>
+                <h3 className="mt-6 text-lg font-semibold">
+                  {formatTime(selected.at)}の版に戻しますか？
+                </h3>
+                <p className="mt-2 text-muted">
+                  この更新をした直後の内容に戻します。履歴は消えず、新しい更新として記録します。信頼度は「未確認」になります。
+                </p>
+                <RestoreForm
+                  key={`${selected.rev} ${fingerprint(target.raw)}`}
+                  warnings={plan.warnings}
+                  cancelHref={hrefOf(selected.rev)}
+                  action={submitRestore.bind(null, name, concept.id, fingerprint(target.raw), selected.rev)}
+                />
+                <h3 className="mt-8 font-semibold">今の内容から変わるところ</h3>
+                <Diff lines={diffTo(name, concept.file, plan.raw)} />
+              </>
+            )}
+            {plan && !restoring && (
+              <div className="mt-4">
+                {plan.kind === "ready" && (
+                  <Link
+                    className="chip inline-flex items-center gap-1.5"
+                    href={`${hrefOf(selected.rev)}&restore=1`}
+                    scroll={false}
+                  >
+                    <Icon name="restore" />
+                    この版に戻す
+                  </Link>
+                )}
+                {plan.kind === "same" && (
+                  <p className="text-sm text-muted">今の本文と項目は、この版と同じです。</p>
+                )}
+                {plan.kind === "error" && <p className="text-sm text-muted">{plan.error}</p>}
+              </div>
+            )}
+            {!restoring && diffs.map(({ file, lines }) => {
+              const changed = bundle.concepts.find((c) => c.file === file);
               const count = (kind: DiffLine["kind"]) => lines.filter((l) => l.kind === kind).length;
               return (
                 // 取り込みのように多くの文書が変わったときは、閉じておく
                 <details key={`${selected.rev} ${file}`} open={diffs.length <= 3} className="mt-5">
                   <summary className="cursor-pointer wrap-anywhere">
-                    <span className="font-medium">{target?.title ?? file}</span>
+                    <span className="font-medium">{changed?.title ?? file}</span>
                     <span className="ml-3 text-sm text-muted">
                       追加 {count("add")}行・削除 {count("remove")}行
                     </span>
                   </summary>
-                  {target && !concept && (
+                  {changed && !concept && (
                     <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
-                      <Link className="link" href={conceptHref(name, target.id)}>
+                      <Link className="link" href={conceptHref(name, changed.id)}>
                         今の文書を開く
                       </Link>
-                      <Link className="link" href={historyHref(name, target.id)}>
-                        この文書だけの履歴
+                      <Link className="link" href={`${historyHref(name, changed.id)}?rev=${selected.rev}`}>
+                        この文書だけの履歴{EDITABLE && "・前の版に戻す"}
                       </Link>
                     </p>
                   )}

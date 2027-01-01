@@ -141,12 +141,7 @@ export function Editor({
           <Field label="タグ" note="「、」で区切る">
             <input className="control w-full" name="tags" defaultValue={draft.tags} />
           </Field>
-          <Field label="編集者（必須）" note="例: tanaka。「作成」の欄に human:tanaka と記録します">
-            <input className="control w-full" name="editor" autoComplete="username" required />
-          </Field>
-          <Field label="変更の理由（必須）" note="例: 宿泊費の上限を改定。更新履歴に残ります">
-            <input className="control w-full" name="message" maxLength={200} required />
-          </Field>
+          <Signature example="宿泊費の上限を改定" />
         </div>
       </div>
 
@@ -158,16 +153,7 @@ export function Editor({
       <div className="editor-bar sticky bottom-0 z-10 -mx-2 border-t border-rule bg-paper px-2 py-4">
         <div role="alert">
           {state.error && <p className="mb-4 text-attention">⚠ {state.error}</p>}
-          {warnings.length > 0 && (
-            <div className="mb-4 max-h-[30vh] overflow-y-auto rounded-[var(--radius)] border border-attention px-4 py-3">
-              <p className="text-attention">⚠ この編集で、警告が{warnings.length}件増えます</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm wrap-anywhere">
-                {warnings.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <Warnings title="この編集で" items={warnings} />
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <button
@@ -208,5 +194,36 @@ function Field({
       {children}
       {note && <span className="mt-1 block text-muted">{note}</span>}
     </label>
+  );
+}
+
+/** 保存するときに必ず書く、編集者と変更の理由 */
+export function Signature({ example }: { example: string }) {
+  return (
+    <>
+      <Field label="編集者（必須）" note="例: tanaka。「作成」の欄に human:tanaka と記録します">
+        <input className="control w-full" name="editor" autoComplete="username" required />
+      </Field>
+      <Field label="変更の理由（必須）" note={`例: ${example}。更新履歴に残ります`}>
+        <input className="control w-full" name="message" maxLength={200} required />
+      </Field>
+    </>
+  );
+}
+
+/** 保存すると増える警告 */
+export function Warnings({ title, items }: { title: string; items: string[] }) {
+  if (items.length === 0) return null;
+  return (
+    <div className="mb-4 max-h-[30vh] overflow-y-auto rounded-[var(--radius)] border border-attention px-4 py-3">
+      <p className="text-attention">
+        ⚠ {title}、警告が{items.length}件増えます
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm wrap-anywhere">
+        {items.map((w) => (
+          <li key={w}>{w}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
