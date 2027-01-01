@@ -92,11 +92,17 @@ test("参照の種類で間接参照を絞り込む", () => {
   assert.deepEqual(impact.count("procedures/approval-request"), {
     direct: 1,
     indirect: 0,
-    before: 38,
+    before: 47,
   });
   assert.deepEqual(ids(createImpact(bundle, { articles: false }).of("rules/authority").indirect), [
+    "faq/evaluation-and-pay",
     "faq/hotel-limit",
     "procedures/business-trip",
+    "procedures/evaluation",
+    "procedures/evaluation-example",
+    "rules/bonus",
+    "rules/grade-system",
+    "rules/pay",
     "rules/travel-expenses",
   ]);
 });
@@ -122,9 +128,9 @@ test("frontmatter だけの参照も挙げ、循環しても終わる", () => {
 
 test("条を選ぶと、その条か文書全体への参照だけを挙げる", () => {
   const at = (article: string) => impact.of("rules/travel-expenses", article);
-  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
+  assert.deepEqual(ids(at("lodging").direct), ["faq/hotel-limit", "procedures/business-trip", "rules/grade-system", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
   assert.deepEqual(ids(at("allowance").direct), []);
-  assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
+  assert.deepEqual(ids(at("allowance").otherArticles), ["faq/hotel-limit", "procedures/business-trip", "rules/grade-system", "terms/employment-types", "terms/general-employee", "terms/grades", "terms/positions"]);
 });
 
 test("間接参照は、条のつながりだけをたどる", () => {

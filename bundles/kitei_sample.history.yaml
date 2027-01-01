@@ -307,3 +307,89 @@
     log.md:
       - was: ""
         now: "* **Creation**: [等級](terms/grades.md)と、一般社員等級、管理職等級、専門職等級の定義の案を追加。人の確認は未実施。\n"
+
+- at: "2027-01-01T16:08:00+09:00"
+  author: ai-assistant
+  message: 等級制度規程、管理職規程、人事評価規程と、評価の手順の案を追加（人の確認は未実施）
+  new: [rules/grade-system.md, rules/managers.md, rules/evaluation.md, procedures/evaluation.md]
+  edit:
+    terms/grades.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+      - was: "本人の希望を聞き、会社が決める。時期と決める人は未定"
+        now: "本人の希望を聞き、社長が決める。時期は毎年7月1日とする（[等級制度規程（案）](../rules/grade-system.md#decision)）"
+      - was: "| 2 | 進んだあとに、もう一方へ移る条件は何か | 未定 |"
+        now: "| 2 | 進んだあとに、もう一方へ移る条件は何か | 本人の希望または同意があるときに、同じ数字の等級へ移る（[等級制度規程（案）](../rules/grade-system.md#track)） |"
+      - was: "未定。役職で決めると、管理職等級でも役職のない人は、管理職に含まれない"
+        now: "役職で決める。管理職等級でも役職のない人は、管理職に含まれない（[管理職規程（案）](../rules/managers.md#scope)）"
+      - was: ""
+        now: "  - { to: ../rules/grade-system.md, type: 参考 }\n  - { to: ../rules/managers.md, type: 参考 }\n"
+    terms/positions.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:00:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+      - was: "| 課長以上とする。[出張旅費規程]"
+        now: "| 課長以上とする（[管理職規程（案）](../rules/managers.md#scope)）。[出張旅費規程]"
+      - was: ""
+        now: "  - { to: ../rules/managers.md, type: 参考 }\n"
+    index.md:
+      - was: ""
+        now: "* [等級制度規程（案）](rules/grade-system.md) - 等級の種類と、昇級・降級の条件。\n* [管理職規程（案）](rules/managers.md) - 管理職の範囲、任命、役割、勤務の扱い。\n* [人事評価規程（案）](rules/evaluation.md) - 評価の項目、段階、評価者、結果の使い方。\n"
+      - was: ""
+        now: "* [人事評価の進め方（案）](procedures/evaluation.md) - 目標の設定から昇級までの1年の流れ。\n"
+      - was: "等級、雇用区分、出張"
+        now: "等級、雇用区分、人事評価、出張"
+    log.md:
+      - was: ""
+        now: "* **Creation**: [等級制度規程](rules/grade-system.md)、[管理職規程](rules/managers.md)、[人事評価規程](rules/evaluation.md)、[人事評価の進め方](procedures/evaluation.md)の案を追加。人の確認は未実施。\n"
+
+- at: "2027-01-01T16:12:00+09:00"
+  author: ai-assistant
+  message: 給与規程、賞与規程、評価の記入例などの案を追加し、等級と人事評価の規程とつなぐ（人の確認は未実施）
+  new: [terms/pay.md, rules/pay.md, rules/bonus.md, procedures/evaluation-example.md, faq/evaluation-and-pay.md]
+  edit:
+    rules/evaluation.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:12:00Z\" }"
+      - was: "による昇級と降級の判断に使う。"
+        now: "による昇級と降級の判断、[給与規程（案）](pay.md#raise)による昇給、[賞与規程（案）](bonus.md#amount)による賞与の計算に使う。"
+      - was: "- 評価の結果を、賞与と給与に反映するか。この規程集には、給与と賞与の規程がない\n"
+        now: "- 昇給と賞与の、評価による差をどれくらいにするか\n"
+      - was: ""
+        now: "  - { to: pay.md, type: 参考 }\n  - { to: bonus.md, type: 参考 }\n"
+    rules/grade-system.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:12:00Z\" }"
+      - was: "- 等級と給与をどう結び付けるか。この規程集には、給与の規程がない\n"
+        now: "- 等級ごとの基本給の範囲を、[給与規程（案）](pay.md#base)のとおりでよいとするか\n"
+      - was: ""
+        now: "  - { to: pay.md, type: 参考 }\n"
+    rules/managers.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:12:00Z\" }"
+      - was: "- 管理職に手当を支給するか\n"
+        now: "- 役職手当の金額を、[給与規程（案）](pay.md#post-allowance)のとおりでよいとするか\n"
+      - was: ""
+        now: "  - { to: pay.md, type: 参考 }\n"
+    procedures/evaluation.md:
+      - was: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:08:00Z\" }"
+        now: "generated: { by: ai-assistant/1.0, at: \"2027-01-01T07:12:00Z\" }"
+      - was: "| 翌年7月1日 | 新しい[等級](../terms/grades.md)を適用する | 人事部 |"
+        now: "| 翌年6月30日 | 評価を反映した[夏の賞与](../rules/bonus.md#schedule)を支給する | 人事部 |\n| 翌年7月1日 | 新しい[等級](../terms/grades.md)と[基本給](../rules/pay.md#raise)を適用する | 人事部 |"
+      - was: ""
+        now: "\n目標と評価の書き方、計算の例は、[人事評価の記入例（案）](evaluation-example.md)にある。\n"
+      - was: ""
+        now: "  - { to: evaluation-example.md, type: 参考 }\n"
+    index.md:
+      - was: ""
+        now: "* [給与規程（案）](rules/pay.md) - 等級ごとの基本給、昇給、役職手当、割増賃金。\n* [賞与規程（案）](rules/bonus.md) - 賞与の時期と計算の方法。\n"
+      - was: ""
+        now: "* [人事評価の記入例（案）](procedures/evaluation-example.md) - 架空の2人の目標、評価、給与と賞与への反映。\n"
+      - was: ""
+        now: "* [給与](terms/pay.md) - 基本給と手当。賞与との違い（案）。\n"
+      - was: ""
+        now: "\n* [評価は給与にどう反映される？（案）](faq/evaluation-and-pay.md) - 基本給、賞与、等級への反映。"
+      - was: "人事評価、出張"
+        now: "人事評価、給与、出張"
+    log.md:
+      - was: ""
+        now: "* **Creation**: [給与規程](rules/pay.md)、[賞与規程](rules/bonus.md)、[人事評価の記入例](procedures/evaluation-example.md)、[評価と給与のよくある質問](faq/evaluation-and-pay.md)、用語の[給与](terms/pay.md)の案を追加。人の確認は未実施。\n"

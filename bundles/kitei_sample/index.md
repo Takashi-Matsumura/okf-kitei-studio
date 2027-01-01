@@ -1,7 +1,7 @@
 ---
 okf_version: "0.3"
 title: 社内規程集（サンプル）
-description: 架空の会社「株式会社サンプル商事」の規程・手順・用語。役員、組織、役職、等級、雇用区分、出張、経費、決裁、勤務、情報管理について調べるときに使う。
+description: 架空の会社「株式会社サンプル商事」の規程・手順・用語。役員、組織、役職、等級、雇用区分、人事評価、給与、出張、経費、決裁、勤務、情報管理について調べるときに使う。
 ---
 
 # 規程
@@ -16,11 +16,18 @@ description: 架空の会社「株式会社サンプル商事」の規程・手�
 * [情報セキュリティ規程](rules/information-security.md) - 情報の区分と取り扱い。
 * [慶弔見舞金規程](rules/condolence.md) - 結婚・出産・弔事の見舞金。
 * [生成AI利用規程（案）](rules/generative-ai-draft.md) - 検討中の新しい規程。
+* [等級制度規程（案）](rules/grade-system.md) - 等級の種類と、昇級・降級の条件。
+* [管理職規程（案）](rules/managers.md) - 管理職の範囲、任命、役割、勤務の扱い。
+* [人事評価規程（案）](rules/evaluation.md) - 評価の項目、段階、評価者、結果の使い方。
+* [給与規程（案）](rules/pay.md) - 等級ごとの基本給、昇給、役職手当、割増賃金。
+* [賞与規程（案）](rules/bonus.md) - 賞与の時期と計算の方法。
 
 # 手順
 
 * [出張の申請から精算まで](procedures/business-trip.md) - 出張する人が行う手続き。
 * [稟議の起案手順](procedures/approval-request.md) - 決裁を受けるための手続き。
+* [人事評価の進め方（案）](procedures/evaluation.md) - 目標の設定から昇級までの1年の流れ。
+* [人事評価の記入例（案）](procedures/evaluation-example.md) - 架空の2人の目標、評価、給与と賞与への反映。
 
 # 用語
 
@@ -53,7 +60,9 @@ description: 架空の会社「株式会社サンプル商事」の規程・手�
 * [一般社員等級](terms/general-grade.md) - 入社して最初に持つ等級（案）。
 * [管理職等級](terms/management-grade.md) - 人と組織を率いる社員の等級（案）。
 * [専門職等級](terms/specialist-grade.md) - 専門の力で成果を出す社員の等級（案）。
+* [給与](terms/pay.md) - 基本給と手当。賞与との違い（案）。
 
 # よくある質問
 
 * [宿泊費はいくらまで？](faq/hotel-limit.md) - 宿泊費の上限についての回答。
+* [評価は給与にどう反映される？（案）](faq/evaluation-and-pay.md) - 基本給、賞与、等級への反映。
