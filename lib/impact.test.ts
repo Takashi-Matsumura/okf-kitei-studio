@@ -68,7 +68,7 @@ test("「部長」を調べるとき、「本部長」「副本部長」だけ�
   }
 });
 
-test("「社員」を調べると、定義にリンクしていない規程を拾い、「嘱託社員」などだけの箇所は拾わない", () => {
+test("「社員」を調べると、定義にリンクしていない規程を拾い、「契約社員」などだけの箇所は拾わない", () => {
   const r = impact.of("terms/employee");
   assert.deepEqual(ids(r.unlinked).filter((id) => id.startsWith("rules/")), [
     "rules/condolence",
@@ -79,7 +79,7 @@ test("「社員」を調べると、定義にリンクしていない規程を�
     "rules/work-rules",
   ]);
   const found = [...r.direct, ...r.unlinked].flatMap((a) => a.passages).filter((p) => p.unlinked);
-  for (const p of found) assert.match(p.text, /(?<!嘱託|一般)社員/);
+  for (const p of found) assert.match(p.text, /(?<!契約|一般)社員/);
 });
 
 test("廃止済みの規程は対象にしない", () => {

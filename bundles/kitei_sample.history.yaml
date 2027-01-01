@@ -202,7 +202,7 @@
 
 - at: "2027-01-01T10:05:00+09:00"
   author: ai-assistant
-  message: 役員、組織、役職、雇用区分、兼務の定義、上司・上長・所属長の使い分けの案を追加（人事部と役員の確認は未実施）
+  message: 役員、組織、役職、雇用区分、兼務の定義、上司・上長・所属長の使い分けの案を追加（人の確認は未実施）
   new: [terms/positions.md, terms/general-manager.md, terms/deputy-general-manager.md, terms/director.md, terms/manager.md, terms/general-employee.md, terms/superior.md, terms/senior.md, terms/employment-types.md, terms/worker.md, terms/employee.md, terms/contract-employee.md, terms/part-timer.md, terms/temporary-worker.md, terms/officers.md, terms/board-director.md, terms/auditor.md, terms/chairperson.md, terms/president.md, terms/senior-managing-director.md, terms/managing-director.md, terms/officer-in-charge.md, terms/organization.md, terms/concurrent-posts.md]
   edit:
     index.md:
@@ -219,12 +219,12 @@
           * [一般社員](terms/general-employee.md) - 役職に就いていない社員（案）。
           * [上司](terms/superior.md) - 指示を受け、報告する相手。上長・所属長との使い分け（案）。
           * [上長](terms/senior.md) - 使わない言葉と、その言い換え（案）。
-          * [雇用区分](terms/employment-types.md) - 社員、嘱託社員、パート、アルバイトの違い、決めること（案）。
+          * [雇用区分](terms/employment-types.md) - 社員、契約社員、パート、アルバイトの違い、決めること（案）。
           * [従業員](terms/worker.md) - 雇用されている人の全員（案）。
           * [社員](terms/employee.md) - 正社員（案）。
-          * [嘱託社員](terms/contract-employee.md) - 登用を目指す人と、定年後に再雇用した人（案）。
+          * [契約社員](terms/contract-employee.md) - 登用を目指す人と、定年後に再雇用した人（案）。
           * [パート](terms/part-timer.md) - 短い時間で働く人（案）。
-          * [アルバイト](terms/temporary-worker.md) - 仮に、パートと同じ意味（案）。
+          * [アルバイト](terms/temporary-worker.md) - パートと同じ意味（案）。
           * [役員](terms/officers.md) - 取締役と監査役。会長から常務までの違い、決めること（案）。
           * [取締役](terms/board-director.md) - 経営を決める役員。代表取締役を含む（案）。
           * [監査役](terms/auditor.md) - 取締役の仕事を監査する役員（案）。
@@ -241,4 +241,4 @@
       - was: ""
         now: |
           ## 2027-01-01
-          * **Creation**: [役職](terms/positions.md)と、本部長、副本部長、部長、課長の定義の案を追加。[一般社員](terms/general-employee.md)の定義と、[上司・上長・所属長の使い分け](terms/superior.md#usage)、[雇用区分](terms/employment-types.md)、[役員](terms/officers.md)、[組織](terms/organization.md)、[兼務](terms/concurrent-posts.md)の案も追加。用語にカテゴリを付けた。人事部と役員の確認は未実施。
+          * **Creation**: [役職](terms/positions.md)と、本部長、副本部長、部長、課長の定義の案を追加。[一般社員](terms/general-employee.md)の定義と、[上司・上長・所属長の使い分け](terms/superior.md#usage)、[雇用区分](terms/employment-types.md)、[役員](terms/officers.md)、[組織](terms/organization.md)、[兼務](terms/concurrent-posts.md)の案も追加。用語にカテゴリを付けた。人の確認は未実施。

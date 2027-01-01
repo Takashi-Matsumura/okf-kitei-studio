@@ -34,12 +34,12 @@ description: 架空の会社「株式会社サンプル商事」の規程・手�
 * [一般社員](terms/general-employee.md) - 役職に就いていない社員（案）。
 * [上司](terms/superior.md) - 指示を受け、報告する相手。上長・所属長との使い分け（案）。
 * [上長](terms/senior.md) - 使わない言葉と、その言い換え（案）。
-* [雇用区分](terms/employment-types.md) - 社員、嘱託社員、パート、アルバイトの違い、決めること（案）。
+* [雇用区分](terms/employment-types.md) - 社員、契約社員、パート、アルバイトの違い、決めること（案）。
 * [従業員](terms/worker.md) - 雇用されている人の全員（案）。
 * [社員](terms/employee.md) - 正社員（案）。
-* [嘱託社員](terms/contract-employee.md) - 登用を目指す人と、定年後に再雇用した人（案）。
+* [契約社員](terms/contract-employee.md) - 登用を目指す人と、定年後に再雇用した人（案）。
 * [パート](terms/part-timer.md) - 短い時間で働く人（案）。
-* [アルバイト](terms/temporary-worker.md) - 仮に、パートと同じ意味（案）。
+* [アルバイト](terms/temporary-worker.md) - パートと同じ意味（案）。
 * [役員](terms/officers.md) - 取締役と監査役。会長から常務までの違い、決めること（案）。
 * [取締役](terms/board-director.md) - 経営を決める役員。代表取締役を含む（案）。
 * [監査役](terms/auditor.md) - 取締役の仕事を監査する役員（案）。
