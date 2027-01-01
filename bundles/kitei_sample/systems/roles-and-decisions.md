@@ -4,7 +4,7 @@ title: 分担と決裁の制度（案）
 description: どの部が何を受け持ち、だれが決めるかを分けるねらいと、全体像の案。まだ効力はない。
 tags: [総務, 制度, 分掌, 決裁, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T21:01:00Z" }
 x-sample-owner: 総務部
 x-sample-relations:
   - { to: ../rules/organization.md, type: 参考 }
@@ -16,7 +16,7 @@ x-sample-relations:
   - { to: ../terms/director.md, type: 用語 }
   - { to: ../duties/departments.md, type: 参考 }
   - { to: ../duties/posts.md, type: 参考 }
-  - { to: ../rules/rule-management.md, type: 参考 }
+  - { to: ../rules/rule-management.md, type: 下位 }
 ---
 
 # この文書の位置づけ
@@ -37,6 +37,7 @@ x-sample-relations:
 | どの部が、何を受け持つか | [業務分掌（案）](../duties/departments.md) |
 | どの役職が、どの段階を受け持つか | [職務分掌（案）](../duties/posts.md) |
 | だれが、いくらまで決めてよいか | [職務権限規程](../rules/authority.md#approvers) |
+| 規程を、だれが決め、いつ見直すか | [規程管理規程](../rules/rule-management.md) |
 
 「受け持つ」ことと「決めてよい」ことは別である。[分掌](../terms/division-of-duties.md#comparison)に仕事が書かれていても、決裁できるとは限らない。
 

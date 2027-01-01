@@ -10,6 +10,9 @@ export const MAX_POINTS = 120;
 const turnsFor = (points: number) =>
   Math.round(Math.min(32, Math.max(4, 32 * (60 / Math.max(points, 1)) ** 2)));
 
+/** 横に回しただけでは名前が隠れるときに、縦にも傾けて試す */
+const TILTS = [0, 0.6];
+
 /**
  * はじめに見せる向き。INITIAL_VIEW から少しずつ回し、隠れる名前が最も少ない向きを選ぶ。
  * 文書が増えても、向きを決め直さずに済む。同じ入力なら常に同じ結果になる
@@ -26,8 +29,8 @@ export function initialView(
   const turns = turnsFor(items.length);
   let best = INITIAL_VIEW;
   let fewest = Infinity;
-  for (let turn = 0; turn < turns && fewest > 0; turn++) {
-    const view = rotate(INITIAL_VIEW, (turn * 2 * Math.PI) / turns, 0);
+  for (let i = 0; i < turns * TILTS.length && fewest > 0; i++) {
+    const view = rotate(INITIAL_VIEW, (i * 2 * Math.PI) / turns, TILTS[Math.floor(i / turns)]);
     const nodes = items
       .map((i) => {
         const p = project(i.position, view, width, height, radius);

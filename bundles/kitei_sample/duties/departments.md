@@ -4,7 +4,7 @@ title: 業務分掌（案）
 description: それぞれの部が受け持つ仕事の案。まだ効力はない。
 tags: [総務, 分掌, 組織, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2027-01-01T20:40:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T21:01:00Z" }
 x-sample-owner: 総務部
 x-sample-relations:
   - { to: ../rules/organization.md, type: 上位 }
@@ -21,6 +21,10 @@ x-sample-relations:
   - { to: ../rules/travel-expenses.md, type: 参考 }
   - { to: ../rules/expense-claims.md, type: 参考 }
   - { to: ../rules/information-security.md, type: 参考 }
+  - { to: ../rules/whistleblowing.md, type: 参考 }
+  - { to: ../rules/harassment.md, type: 参考 }
+  - { to: ../rules/health-and-safety.md, type: 参考 }
+  - { to: ../rules/leave-of-absence.md, type: 参考 }
 ---
 
 # この文書の位置づけ
@@ -35,8 +39,8 @@ x-sample-relations:
 | 営業企画部 | 販売の計画、売上の分析 | なし |
 | 仕入部 | 仕入先の選定、発注 | [職務権限規程](../rules/authority.md#approvers) |
 | 物流部 | 商品の保管、配送の手配 | なし |
-| 総務部 | 規程の管理、稟議の受付と記録 | [規程管理規程](../rules/rule-management.md)、[職務権限規程](../rules/authority.md) |
-| 人事部 | 勤務と休暇の管理、人事評価の取りまとめ、給与の計算、慶弔の届出の受付 | [就業規則](../rules/work-rules.md)、[人事評価規程（案）](../rules/evaluation.md)、[給与規程（案）](../rules/pay.md)、[慶弔見舞金規程](../rules/condolence.md) |
+| 総務部 | 規程の管理、稟議の受付と記録、内部通報の受付 | [規程管理規程](../rules/rule-management.md)、[職務権限規程](../rules/authority.md)、[内部通報規程（案）](../rules/whistleblowing.md#contact) |
+| 人事部 | 勤務と休暇の管理、人事評価の取りまとめ、給与の計算、慶弔の届出の受付、健康診断と休職の手続き、ハラスメントの相談 | [就業規則](../rules/work-rules.md)、[人事評価規程（案）](../rules/evaluation.md)、[給与規程（案）](../rules/pay.md)、[慶弔見舞金規程](../rules/condolence.md)、[安全衛生管理規程（案）](../rules/health-and-safety.md)、[休職・復職規程（案）](../rules/leave-of-absence.md)、[ハラスメント防止規程（案）](../rules/harassment.md#consultation) |
 | 経理部 | 経費と旅費の精算、支払い、会計の記録 | [経費精算規程](../rules/expense-claims.md)、[出張旅費規程](../rules/travel-expenses.md) |
 | 情報システム部 | 情報機器とサービスの管理、情報の事故の受付 | [情報セキュリティ規程](../rules/information-security.md#incident) |
 

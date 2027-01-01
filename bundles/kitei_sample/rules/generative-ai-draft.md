@@ -4,19 +4,20 @@ title: 生成AI利用規程（案）
 description: 業務で生成AIを使うときの決まりの案。取締役会の決議前で、まだ効力はない。
 tags: [情報システム, 生成AI, 検討中]
 status: draft
-generated: { by: ai-assistant/1.0, at: "2026-12-01T05:00:00Z" }
+generated: { by: ai-assistant/1.0, at: "2027-01-01T21:01:00Z" }
 sources:
   - id: security
     resource: information-security.md#classification
     title: 情報セキュリティ規程
 x-sample-owner: 情報システム部
 x-sample-relations:
+  - { to: ../systems/information.md, type: 上位 }
   - { to: rule-management.md, type: 参考 }
 ---
 
 # この文書の位置づけ
 
-検討中の案であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。決まるまでは[情報セキュリティ規程](information-security.md)に従う。
+検討中の案であり、[規程管理規程](rule-management.md#decision)による決議を経ていない。[情報管理の制度（案）](../systems/information.md)の一部である。決まるまでは[情報セキュリティ規程](information-security.md)に従う。
 
 # 第1条（利用できるサービス）
 
