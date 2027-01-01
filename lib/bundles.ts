@@ -48,12 +48,24 @@ export function conceptSource(name: string, id: string) {
 export const historyOf = (name: string, file?: string) =>
   history(store().repo, file ? `${name}/${file}` : name);
 
-/** 1回の変更で変わったファイルと差分。rev は historyOf が返した値だけを渡す */
-export const diffsOf = (name: string, rev: string, file?: string) =>
-  changedFiles(store().repo, rev, file ? `${name}/${file}` : name).map((f) => ({
-    file: f.slice(name.length + 1),
-    lines: diffOf(store().repo, rev, f),
-  }));
+/** 1回の更新で差分まで出す文書の数。取り込みでは数百件になり、表示に時間がかかるため */
+const DIFF_LIMIT = 20;
+
+/**
+ * 1回の変更で変わったファイルと差分。多いときは、残りのファイル名だけを rest に返す。
+ * rev は historyOf が返した値だけを渡す
+ */
+export function diffsOf(name: string, rev: string, file?: string) {
+  const files = changedFiles(store().repo, rev, file ? `${name}/${file}` : name);
+  const short = (f: string) => f.slice(name.length + 1);
+  return {
+    diffs: files.slice(0, DIFF_LIMIT).map((f) => ({
+      file: short(f),
+      lines: diffOf(store().repo, rev, f),
+    })),
+    rest: files.slice(DIFF_LIMIT).map(short),
+  };
+}
 
 /** rev の版に戻したときの結果。rev は URL 由来なので、この文書の履歴にあるものだけを使う */
 export function restoreOf(name: string, id: string, rev: string, editor: { name: string; at: number }) {

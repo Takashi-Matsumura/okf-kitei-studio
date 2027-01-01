@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { groupByCategory, neighborsOf } from "./category.ts";
-import { initialView } from "./initial-view.ts";
+import { initialView, MAX_POINTS } from "./initial-view.ts";
 import { overlap, placeLabels, shorten } from "./label-placement.ts";
-import { fit, layoutGraph, type Point3 } from "./layout.ts";
+import { cachedLayout, fit, layoutGraph, type Point3 } from "./layout.ts";
 import { TERM } from "./structure.ts";
 import { categoryOf, type Edge, loadBundleFrom } from "./okf.ts";
 import { centerOn, INITIAL_VIEW, nodeRadius, pan, pinch, project, rotate, zoomBy } from "./projection.ts";
@@ -132,6 +132,25 @@ test("配置は毎回同じで、半径1の球に収まり、点どうしが離�
         .forEach((b) => assert.ok(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 0.05));
     });
   }
+});
+
+test("描ける上限の点でも、向きを1.5秒以内に選べる", () => {
+  const s = sample(
+    "上限",
+    many.items.slice(0, MAX_POINTS),
+    many.edges.filter((e) => Number(e.from) < MAX_POINTS && Number(e.to) < MAX_POINTS),
+  );
+  const start = performance.now();
+  initialView(s.items.map((i) => ({ ...i, position: s.positions[i.id] })), s.edges, WIDTH, HEIGHT);
+  assert.ok(performance.now() - start < 1500);
+});
+
+test("同じ文書と参照なら配置を使い回し、変われば計算し直す", () => {
+  const ids = kitei.items.map((i) => i.id);
+  const first = cachedLayout(ids, kitei.edges);
+  assert.deepEqual(first, kitei.positions);
+  assert.equal(cachedLayout([...ids], [...kitei.edges]), first);
+  assert.notDeepEqual(cachedLayout(ids, kitei.edges.slice(1)), first);
 });
 
 test("手前の点は、回した方向へ動く", () => {

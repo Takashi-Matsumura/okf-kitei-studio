@@ -8,10 +8,14 @@ import { Icon, type IconName } from "@/components/icon";
 import { TypeIcon } from "@/components/type-icon";
 import { groupByCategory, groupId, neighborsOf, sectionsOf } from "@/lib/category";
 import { TRUST_LABEL } from "@/lib/labels";
+import { MAX_POINTS } from "@/lib/initial-view";
 import { fit, type Point3 } from "@/lib/layout";
 import type { StudioView } from "@/lib/bundles";
 import type { Edge } from "@/lib/okf";
 import { byType, structureOf, TERM } from "@/lib/structure";
+
+/** これより多いカテゴリは、ボタンを並べると一覧が画面の外に押し出されるので、選択欄にする */
+const MAX_CHIPS = 12;
 
 /** 一覧とグラフに出す範囲。用語は数が多いので、文書と分ける */
 type Scope = "docs" | "terms" | "all";
@@ -121,11 +125,9 @@ export function Explorer({
   const other: Scope = scope === "docs" ? "terms" : "docs";
   const elsewhere = q && scope !== "all" ? matched.filter((i) => inScope(i, other)).length : 0;
   /** 用語を使っている文書 */
-  const users = items.filter(
-    (i) =>
-      i.type !== TERM &&
-      edges.some((e) => e.from === i.id && items.find((x) => x.id === e.to)?.type === TERM),
-  );
+  const termIds = new Set(items.filter((i) => i.type === TERM).map((i) => i.id));
+  const usesTerms = new Set(edges.filter((e) => termIds.has(e.to)).map((e) => e.from));
+  const users = items.filter((i) => !termIds.has(i.id) && usesTerms.has(i.id));
   // 絞り込みの操作は一覧にしかないので、ビューアを開いている間はすべて描く
   const near = selected && view !== "list" ? neighborsOf(selected, edges) : undefined;
   const aboutTerm = items.find((i) => i.id === selected)?.type === TERM;
@@ -184,12 +186,31 @@ export function Explorer({
         }));
   const toggleType = (t: string) =>
     setTypes((prev) => (prev.includes(t) ? prev.filter((x) => x !== t) : [...prev, t]));
+  const showCategories = hasGroups && (scope === "terms" || !hasTerms);
+  const labelOf = (c: string) => `${c} ${items.filter((i) => i.category === c).length}`;
   const hover = (id: string) => ({
     onMouseEnter: () => setActive(id),
     onMouseLeave: () => setActive(null),
     onFocus: () => setActive(id),
     onBlur: () => setActive(null),
   });
+
+  const toolbar = canGroup ? (
+    <Toggle checked={grouping} onChange={setGrouping}>
+      用語をカテゴリごとにまとめる
+    </Toggle>
+  ) : near ? (
+    <div className="flex flex-wrap gap-x-6">
+      <Toggle checked={nearby} onChange={setNearby}>
+        この文書とつながるものだけを表示
+      </Toggle>
+      {canHideTerms && (
+        <Toggle checked={withTerms} onChange={setWithTerms}>
+          用語も表示
+        </Toggle>
+      )}
+    </div>
+  ) : undefined;
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-2">
@@ -328,7 +349,7 @@ export function Explorer({
                 </select>
               </label>
             )}
-            {hasGroups && (scope === "terms" || !hasTerms) && (
+            {showCategories && categoryLinks.length <= MAX_CHIPS && (
               <nav
                 aria-label="カテゴリで絞り込む"
                 className="mt-3 flex flex-wrap items-center gap-2"
@@ -343,12 +364,30 @@ export function Explorer({
                     onNavigate={() => setChosen("terms")}
                     aria-current={c.category === category || undefined}
                   >
-                    {c.category
-                      ? `${c.category} ${items.filter((i) => i.category === c.category).length}`
-                      : "すべてのカテゴリ"}
+                    {c.category ? labelOf(c.category) : "すべてのカテゴリ"}
                   </Link>
                 ))}
               </nav>
+            )}
+            {showCategories && categoryLinks.length > MAX_CHIPS && (
+              <label className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">カテゴリ</span>
+                <select
+                  className="control max-w-full"
+                  value={category ?? ""}
+                  onChange={(e) => {
+                    setChosen("terms");
+                    const to = categoryLinks.find((c) => (c.category ?? "") === e.target.value)!;
+                    router.push(to.href, { scroll: false });
+                  }}
+                >
+                  {categoryLinks.map((c) => (
+                    <option key={c.category ?? ""} value={c.category ?? ""}>
+                      {c.category ? labelOf(c.category) : "すべてのカテゴリ"}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
             {visible.length === 0 ? (
               <p className="mt-6 text-muted">条件に合う概念はありません。</p>
@@ -452,6 +491,16 @@ export function Explorer({
 
       {drawn.length === 0 ? (
         <p className="text-muted">グラフに表示する概念はありません。</p>
+      ) : drawn.length > MAX_POINTS ? (
+        <div>
+          {toolbar}
+          <p className="text-muted">
+            {drawn.length}件あり、グラフに描いても読み取れないため、省いています。
+            {view === "list"
+              ? "検索、種類、カテゴリで絞り込むと表示します。"
+              : "表示する範囲を狭めるか、文書の中のリンクからたどってください。"}
+          </p>
+        </div>
       ) : (
         <Graph
           // 描く範囲が変わったら、名前が隠れにくい向きを選び直す
@@ -463,24 +512,7 @@ export function Explorer({
           selected={shownId(selected) ?? undefined}
           hover={hover}
           open={open}
-          toolbar={
-            canGroup ? (
-              <Toggle checked={grouping} onChange={setGrouping}>
-                用語をカテゴリごとにまとめる
-              </Toggle>
-            ) : near ? (
-              <div className="flex flex-wrap gap-x-6">
-                <Toggle checked={nearby} onChange={setNearby}>
-                  この文書とつながるものだけを表示
-                </Toggle>
-                {canHideTerms && (
-                  <Toggle checked={withTerms} onChange={setWithTerms}>
-                    用語も表示
-                  </Toggle>
-                )}
-              </div>
-            ) : undefined
-          }
+          toolbar={toolbar}
         />
       )}
     </div>
