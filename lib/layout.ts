@@ -74,6 +74,19 @@ export function layoutGraph(ids: string[], edges: Edge[]): Record<string, Point3
   return Object.fromEntries(ids.map((id, i) => [id, fitted[i]]));
 }
 
+const remembered = new Map<string, Record<string, Point3>>();
+
+/** layoutGraph の結果を、同じ入力なら使い回す。文書が増えると計算が重いため、サーバ側で使う */
+export function cachedLayout(ids: string[], edges: Edge[]): Record<string, Point3> {
+  const key = JSON.stringify([ids, edges.map((e) => [e.from, e.to])]);
+  const found = remembered.get(key) ?? layoutGraph(ids, edges);
+  // 使ったものを末尾に移し、古いものから捨てる
+  remembered.delete(key);
+  remembered.set(key, found);
+  if (remembered.size > 12) remembered.delete(remembered.keys().next().value!);
+  return found;
+}
+
 /** 互いの位置関係を変えずに、原点を中心とする半径 1 の球いっぱいに広げる */
 export function fit(points: Point3[]): Point3[] {
   const center = AXES.map((axis) => {

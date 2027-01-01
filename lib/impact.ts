@@ -158,6 +158,10 @@ export function createImpact(
     passages: references(byId.get(e.from)!, e.to),
   }));
 
+  /** 参照先の id → その文書への参照 */
+  const incoming = new Map<string, Link[]>();
+  for (const l of links) incoming.set(l.to, [...(incoming.get(l.to) ?? []), l]);
+
   /** 種類が不明なら、見落とさないよう影響が伝わるとみなす */
   const carries = (l: Link) =>
     l.types.length === 0 || l.types.some((t) => !NOT_CARRYING.has(t));
@@ -175,8 +179,8 @@ export function createImpact(
     for (let distance = 1; frontier.length > 0; distance++) {
       const next: typeof frontier = [];
       for (const target of frontier) {
-        for (const l of links) {
-          if (l.to !== target.id || l.from === id || !active(l.from)) continue;
+        for (const l of incoming.get(target.id) ?? []) {
+          if (l.from === id || !active(l.from)) continue;
           if (narrow.types && !carries(l)) continue;
           const hits = narrow.articles ? pointing(l, target.article) : l.passages;
           if (hits.length === 0) continue;
@@ -209,7 +213,7 @@ export function createImpact(
     const direct: Affected[] = [];
     const otherArticles: Affected[] = [];
     for (const a of linked) {
-      const l = links.find((x) => x.from === a.concept.id && x.to === id)!;
+      const l = incoming.get(id)!.find((x) => x.from === a.concept.id)!;
       const hits = useArticles ? pointing(l, article) : l.passages;
       if (hits.length) direct.push({ ...a, passages: hits });
       else otherArticles.push(a);

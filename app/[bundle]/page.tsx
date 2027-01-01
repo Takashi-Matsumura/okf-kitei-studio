@@ -20,7 +20,7 @@ import {
 } from "@/lib/bundles";
 import { groupByCategory } from "@/lib/category";
 import { attentionReasons } from "@/lib/labels";
-import { layoutGraph } from "@/lib/layout";
+import { cachedLayout } from "@/lib/layout";
 import { requestTime } from "@/lib/now";
 import { categoryOf, freshness, parseTimestamp } from "@/lib/okf";
 import { countIssues, FILTERS, filterIssues, openIssues } from "@/lib/open-issues";
@@ -85,16 +85,15 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
     (i) => i.group === "overdue",
   ).length;
   const toDecide = countIssues(filterIssues(openIssues(bundle.concepts), FILTERS[0].match));
-  const positions = layoutGraph(
+  const positions = cachedLayout(
     bundle.concepts.map((c) => c.id),
     bundle.edges,
   );
+  const termIds = new Set(bundle.concepts.filter((c) => c.type === TERM).map((c) => c.id));
   // 用語を除いて描くときは、用語に引かれて固まらないよう、文書だけで位置を決める
-  const docPositions = layoutGraph(
+  const docPositions = cachedLayout(
     bundle.concepts.filter((c) => c.type !== TERM).map((c) => c.id),
-    bundle.edges.filter((e) =>
-      [e.from, e.to].every((id) => bundle.concepts.find((c) => c.id === id)!.type !== TERM),
-    ),
+    bundle.edges.filter((e) => !termIds.has(e.from) && !termIds.has(e.to)),
   );
   const parents = parentsOf(bundle);
   const items = bundle.concepts.map((c) => ({
@@ -114,7 +113,7 @@ async function BundleView({ params, searchParams }: PageProps<"/[bundle]">) {
   }));
 
   const grouped = groupByCategory(items, bundle.edges);
-  const groupPositions = layoutGraph(
+  const groupPositions = cachedLayout(
     [...new Set(Object.values(grouped.shownAs))],
     grouped.edges,
   );

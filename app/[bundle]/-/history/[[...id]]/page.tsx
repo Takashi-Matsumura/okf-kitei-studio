@@ -54,7 +54,9 @@ async function HistoryView({ params, searchParams }: Props) {
   const commits = historyOf(name, concept?.file);
   // rev は URL 由来。履歴にあるものだけを Git に渡す
   const selected = commits.find((c) => c.rev === rev) ?? commits[0];
-  const diffs = selected ? diffsOf(name, selected.rev, concept?.file) : [];
+  const { diffs, rest } = selected
+    ? diffsOf(name, selected.rev, concept?.file)
+    : { diffs: [], rest: [] };
   // 名前は、保存するときに入力された編集者に置き換わる
   const target =
     EDITABLE && concept && selected
@@ -182,6 +184,36 @@ async function HistoryView({ params, searchParams }: Props) {
                 </details>
               );
             })}
+            {!restoring && rest.length > 0 && (
+              <details className="mt-5">
+                <summary className="cursor-pointer font-medium">
+                  ほかに変わった文書（{rest.length}件）
+                </summary>
+                <p className="mt-2 text-sm text-muted">
+                  数が多いため、差分を省いています。文書を選ぶと表示します。
+                </p>
+                <ul className="mt-2 space-y-1 text-sm wrap-anywhere">
+                  {rest.map((file) => {
+                    const changed = bundle.concepts.find((c) => c.file === file);
+                    return (
+                      <li key={file}>
+                        {changed ? (
+                          <Link
+                            className="link"
+                            href={`${historyHref(name, changed.id)}?rev=${selected.rev}`}
+                            prefetch={false}
+                          >
+                            {changed.title}
+                          </Link>
+                        ) : (
+                          file
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            )}
           </section>
         </div>
       )}
